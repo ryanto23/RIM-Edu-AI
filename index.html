@@ -1510,141 +1510,123 @@
       };
       document.body.appendChild(sm);
     }
+    // ============================================================================
+    // MODUL UAS 1 (SEMESTER GANJIL) & UAS 2 (SEMESTER GENAP) OTOMATIS + TIMER
+    // ============================================================================
+    let timerUasInterval = null;
+    let sisaDetikUas = 0;
 
-      // ============================================================================
-// MODUL UAS 1 (SEMESTER GANJIL) & UAS 2 (SEMESTER GENAP) OTOMATIS + TIMER
-// ============================================================================
-let timerUasInterval = null;
-let sisaDetikUas = 0;
+    async function buatSoalUAS(kelas, kodeMapel, totalBab, semester = 1, targetSoal = 30) {
+      await muatFileSoalDariNama(`kls${kelas}_${kodeMapel}_bab1_sesi1.js`);
 
-/**
- * 1. GENERATOR SOAL UAS 1 & UAS 2 OTOMATIS (30 SOAL ACAK PROPORSIONAL PER BAB)
- * @param {number|string} kelas - Contoh: 1..12
- * @param {string} kodeMapel - Contoh: "mtk", "ipa", "fisika"
- * @param {number} totalBab - Total bab pada mapel tersebut (mapel.bab.length)
- * @param {number} semester - 1 untuk UAS 1 (Ganjil), 2 untuk UAS 2 (Genap)
- * @param {number} targetSoal - Default 30 soal
- */
-async function buatSoalUAS(kelas, kodeMapel, totalBab, semester = 1, targetSoal = 30) {
-  // Pastikan file master mapel dimuat terlebih dahulu
-  await muatFileSoalDariNama(`kls${kelas}_${kodeMapel}_bab1_sesi1.js`);
+      const batasTengah = Math.ceil(totalBab / 2);
+      let babMulai = 1;
+      let babAkhir = totalBab;
 
-  // Tentukan rentang Bab Semester 1 vs Semester 2 secara otomatis
-  const batasTengah = Math.ceil(totalBab / 2);
-  let babMulai = 1;
-  let babAkhir = totalBab;
-
-  if (totalBab >= 4) {
-    if (semester === 1) {
-      babMulai = 1;
-      babAkhir = batasTengah;
-    } else {
-      babMulai = batasTengah + 1;
-      babAkhir = totalBab;
-    }
-  } else if (totalBab === 3) {
-    // Jika total 3 bab: UAS 1 (Bab 1-2), UAS 2 (Bab 2-3)
-    babMulai = semester === 1 ? 1 : 2;
-    babAkhir = semester === 1 ? 2 : 3;
-  }
-
-  let kumpulanSoalPerBab = [];
-
-  // Kumpulkan seluruh soal (sesi 1, 2, 3) dari rentang Bab semester terpilih
-  for (let b = babMulai; b <= babAkhir; b++) {
-    let soalBabIni = [];
-    for (let s = 1; s <= 3; s++) {
-      const key = `kls${kelas}_${kodeMapel}_bab${b}_sesi${s}`;
-      if (Array.isArray(window.BANK_SOAL_MASTER[key])) {
-        soalBabIni = soalBabIni.concat(window.BANK_SOAL_MASTER[key]);
+      if (totalBab >= 4) {
+        babMulai = semester === 1 ? 1 : batasTengah + 1;
+        babAkhir = semester === 1 ? batasTengah : totalBab;
+      } else if (totalBab === 3) {
+        babMulai = semester === 1 ? 1 : 2;
+        babAkhir = semester === 1 ? 2 : 3;
       }
-    }
-    if (soalBabIni.length > 0) {
-      // Acak internal soal di dalam bab ini
-      kumpulanSoalPerBab.push(soalBabIni.sort(() => Math.random() - 0.5));
-    }
-  }
 
-  if (kumpulanSoalPerBab.length === 0) {
-    alert(`Bank soal untuk UAS ${semester} mata pelajaran ini belum tersedia.`);
-    return [];
-  }
-
-  // Ambil soal secara bergiliran (round-robin) agar setiap bab terwakili merata
-  const soalTerpilih = [];
-  let putaran = 0;
-
-  while (soalTerpilih.length < targetSoal) {
-    let adaSoalDiambil = false;
-    for (let i = 0; i < kumpulanSoalPerBab.length; i++) {
-      if (soalTerpilih.length >= targetSoal) break;
-      if (putaran < kumpulanSoalPerBab[i].length) {
-        soalTerpilih.push(kumpulanSoalPerBab[i][putaran]);
-        adaSoalDiambil = true;
+      let kumpulanSoalPerBab = [];
+      for (let b = babMulai; b <= babAkhir; b++) {
+        let soalBabIni = [];
+        for (let s = 1; s <= 3; s++) {
+          const key = `kls${kelas}_${kodeMapel}_bab${b}_sesi${s}`;
+          if (Array.isArray(window.BANK_SOAL_MASTER[key])) {
+            soalBabIni = soalBabIni.concat(window.BANK_SOAL_MASTER[key]);
+          }
+        }
+        if (soalBabIni.length > 0) {
+          kumpulanSoalPerBab.push(soalBabIni.sort(() => Math.random() - 0.5));
+        }
       }
+
+      if (kumpulanSoalPerBab.length === 0) return [];
+
+      const soalTerpilih = [];
+      let putaran = 0;
+      while (soalTerpilih.length < targetSoal) {
+        let adaSoalDiambil = false;
+        for (let i = 0; i < kumpulanSoalPerBab.length; i++) {
+          if (soalTerpilih.length >= targetSoal) break;
+          if (putaran < kumpulanSoalPerBab[i].length) {
+            soalTerpilih.push(kumpulanSoalPerBab[i][putaran]);
+            adaSoalDiambil = true;
+          }
+        }
+        if (!adaSoalDiambil) break;
+        putaran++;
+      }
+
+      return soalTerpilih.sort(() => Math.random() - 0.5);
     }
-    if (!adaSoalDiambil) break;
-    putaran++;
-  }
 
-  // Acak final urutan 30 soal UAS
-  return soalTerpilih.sort(() => Math.random() - 0.5);
-}
-
-/**
- * 2. TIMER HITUNG MUNDUR 45 MENIT
- */
-function mulaiTimerUAS(durasiMenit = 45, idElemenTimer = "timer-ujian", onWaktuHabis) {
-  hentikanTimerUAS();
-  sisaDetikUas = durasiMenit * 60;
-
-  const el = document.getElementById(idElemenTimer);
-  if (el) el.style.display = "inline-block";
-
-  const renderTimer = () => {
-    const targetEl = document.getElementById(idElemenTimer);
-    if (!targetEl) return;
-
-    const menit = Math.floor(sisaDetikUas / 60);
-    const detik = sisaDetikUas % 60;
-    targetEl.textContent = `⏱️ Sisa Waktu UAS: ${String(menit).padStart(2, "0")}:${String(detik).padStart(2, "0")}`;
-
-    // Peringatan merah jika sisa waktu <= 5 menit
-    if (sisaDetikUas <= 300) {
-      targetEl.style.background = "#fee2e2";
-      targetEl.style.color = "#dc2626";
-      targetEl.style.fontWeight = "bold";
-    } else {
-      targetEl.style.background = "#fef3c7";
-      targetEl.style.color = "#92400e";
-      targetEl.style.fontWeight = "600";
-    }
-  };
-
-  renderTimer();
-
-  timerUasInterval = setInterval(() => {
-    sisaDetikUas--;
-    renderTimer();
-
-    if (sisaDetikUas <= 0) {
+    function mulaiTimerUAS(durasiMenit = 45) {
       hentikanTimerUAS();
-      alert("⏰ Waktu UAS (45 Menit) telah habis! Jawaban Anda otomatis dikumpulkan.");
-      if (typeof onWaktuHabis === "function") {
-        onWaktuHabis();
+      sisaDetikUas = durasiMenit * 60;
+
+      const updateBadgeTimer = () => {
+        const el = document.getElementById("badge-timer-uas");
+        if (!el) return;
+        const m = Math.floor(sisaDetikUas / 60);
+        const d = sisaDetikUas % 60;
+        el.textContent = `⏱️ ${String(m).padStart(2, "0")}:${String(d).padStart(2, "0")}`;
+        if (sisaDetikUas <= 300) {
+          el.style.background = "#fee2e2";
+          el.style.color = "#dc2626";
+        }
+      };
+
+      updateBadgeTimer();
+      timerUasInterval = setInterval(() => {
+        sisaDetikUas--;
+        updateBadgeTimer();
+        if (sisaDetikUas <= 0) {
+          hentikanTimerUAS();
+          alert("⏰ Waktu UAS (45 Menit) telah habis! Jawaban Anda otomatis dikumpulkan.");
+          selesaiKuis(true);
+        }
+      }, 1000);
+    }
+
+    function hentikanTimerUAS() {
+      if (timerUasInterval) {
+        clearInterval(timerUasInterval);
+        timerUasInterval = null;
       }
     }
-  }, 1000);
-}
 
-function hentikanTimerUAS() {
-  if (timerUasInterval) {
-    clearInterval(timerUasInterval);
-    timerUasInterval = null;
-  }
-  const el = document.getElementById("timer-ujian");
-  if (el) el.style.display = "none";
-}
+    async function siapkanUASSekolah(semester) {
+      const dKelas = kurikulumSekolah[sesi.jenjang].kelas[sesi.nomorKelas];
+      const dMapel = dKelas.mapel.find(m => m.kode === sesi.kodeMapel);
+      const totalBab = dMapel.bab.length;
+      const batasTengah = Math.ceil(totalBab / 2);
+
+      let infoBab = totalBab >= 4
+        ? (semester === 1 ? `Bab 1 – Bab ${batasTengah}` : `Bab ${batasTengah + 1} – Bab ${totalBab}`)
+        : (totalBab === 3 ? (semester === 1 ? "Bab 1 – Bab 2" : "Bab 2 – Bab 3") : "Semua Bab");
+
+      sesi.tipe = "uas";
+      sesi.nomorBab = semester;
+      sesi.namaBab = semester === 1 ? `UAS 1 Semester Ganjil (${infoBab})` : `UAS 2 Semester Genap (${infoBab})`;
+      sesi.nomorSesi = semester;
+      sesi.namaSesi = semester === 1 ? "UAS 1 (Semester 1)" : "UAS 2 (Semester 2)";
+      sesi.namaFile = `kls${sesi.nomorKelas}_${sesi.kodeMapel}_master.js`;
+
+      app().innerHTML = `<div class="form-box" style="text-align:center; padding:30px;">⏳ Mengacak 30 soal <b>${sesi.namaSesi}</b> dari ${infoBab}...</div>`;
+      const soalUas = await buatSoalUAS(sesi.nomorKelas, sesi.kodeMapel, totalBab, semester, 30);
+      bankSoalMentah = soalUas;
+
+      tampilkanFormNama(
+        `pilihBab('${sesi.kodeMapel}')`,
+        `${sesi.labelKelas} • ${esc(sesi.namaMapel)} • ${sesi.namaBab}`,
+        soalUas.length > 0
+      );
+    }
 
 
     let timerMotivasi, idxMotivasi = 0;
@@ -1755,17 +1737,23 @@ function hentikanTimerUAS() {
           </div>`).join("") + `</div>`;
     }
 
-    function pilihBab(kodeMapel) {
+      function pilihBab(kodeMapel) {
+      hentikanTimerUAS();
       const dKelas = kurikulumSekolah[sesi.jenjang].kelas[sesi.nomorKelas];
       const dMapel = dKelas.mapel.find(m => m.kode === kodeMapel);
       sesi.kodeMapel = kodeMapel;
       sesi.namaMapel = dMapel.nama;
       title().innerText = `${sesi.labelKelas} • ${dMapel.nama}`;
 
+      const totalBab = dMapel.bab.length;
+      const batasTengah = Math.ceil(totalBab / 2);
+      const ketUas1 = totalBab >= 4 ? `Bab 1–${batasTengah}` : (totalBab === 3 ? "Bab 1–2" : "Semua Bab");
+      const ketUas2 = totalBab >= 4 ? `Bab ${batasTengah + 1}–${totalBab}` : (totalBab === 3 ? "Bab 2–3" : "Semua Bab");
+
       app().innerHTML = `
         <div class="form-box">
           <button class="btn-back" onclick="pilihMapel('${sesi.jenjang}', ${sesi.nomorKelas})">⬅ Kembali ke Daftar Mapel</button>
-          <h3 style="font-size:1.05rem;">Pilih Bab Materi (${dMapel.bab.length} Bab)</h3>
+          <h3 style="font-size:1.05rem;">Pilih Bab Materi (${totalBab} Bab)</h3>
           <p style="font-size:0.84rem; color:#64748b;">${sesi.labelKelas} • <b>${esc(dMapel.nama)}</b></p>
         </div>
         <div class="list-menu">` +
@@ -1776,7 +1764,19 @@ function hentikanTimerUAS() {
               <span>📑 ${esc(judulBab)}</span>
               <span>➔</span>
             </div>`;
-        }).join("") + `</div>`;
+        }).join("") + `</div>
+        <div class="form-box" style="margin-top:14px; background:#f8fafc; border:1px solid #cbd5e1;">
+          <h4 style="font-size:0.95rem; color:#1e293b; margin-bottom:4px;">🏆 Simulasi Ujian Akhir Semester (UAS)</h4>
+          <p style="font-size:0.78rem; color:#64748b; margin-bottom:10px;">30 Soal Acak Otomatis • Durasi Waktu 45 Menit</p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" class="btn-primary" style="margin:0; padding:12px 8px; background:linear-gradient(135deg,#0284c7,#0369a1); font-size:0.85rem; line-height:1.35;" onclick="siapkanUASSekolah(1)">
+              📝 <b>UAS 1 (Ganjil)</b><br><small style="font-weight:400; opacity:0.9;">${ketUas1} • 30 Soal</small>
+            </button>
+            <button type="button" class="btn-primary" style="margin:0; padding:12px 8px; background:linear-gradient(135deg,#059669,#047857); font-size:0.85rem; line-height:1.35;" onclick="siapkanUASSekolah(2)">
+              🎓 <b>UAS 2 (Genap)</b><br><small style="font-weight:400; opacity:0.9;">${ketUas2} • 30 Soal</small>
+            </button>
+          </div>
+        </div>`;
     }
 
     function pilihSesiSekolah(nomorBab, namaBab) {
@@ -1883,7 +1883,7 @@ function hentikanTimerUAS() {
       );
     }
 
-    function tampilkanFormNama(aksiKembali, keteranganUjian, soalTersedia) {
+     function tampilkanFormNama(aksiKembali, keteranganUjian, soalTersedia) {
       if (!soalTersedia || bankSoalMentah.length === 0) {
         app().innerHTML = `
           <div class="form-box">
@@ -1901,14 +1901,17 @@ function hentikanTimerUAS() {
         return;
       }
 
-      const jumlahTampil = Math.min(bankSoalMentah.length, 20);
+      const targetMaks = sesi.tipe === "uas" ? 30 : 20;
+      const jumlahTampil = Math.min(bankSoalMentah.length, targetMaks);
+      const infoWaktu = sesi.tipe === "uas" ? `<br>Waktu Pengerjaan: <b>45 Menit (Hitung Mundur)</b>` : "";
+
       app().innerHTML = `
         <div class="form-box">
           <button class="btn-back" onclick="${aksiKembali}">⬅ Kembali</button>
           <h3 style="font-size:1.1rem; margin-bottom:4px;">Identitas Peserta Ujian</h3>
           <p style="font-size:0.84rem; color:#64748b; margin-bottom:14px;">
             <b>${keteranganUjian}</b><br>
-            Jumlah Soal: <b>${jumlahTampil} Soal Pilihan Ganda</b>
+            Jumlah Soal: <b>${jumlahTampil} Soal Pilihan Ganda</b>${infoWaktu}
           </p>
           <label>Nama Lengkap</label>
           <input type="text" id="inp-nama" placeholder="Masukkan nama lengkap Anda">
@@ -1921,17 +1924,27 @@ function hentikanTimerUAS() {
       if (!nama) return alert("Masukkan Nama Lengkap terlebih dahulu!");
 
       sesi.nama = nama;
+      const targetMaks = sesi.tipe === "uas" ? 30 : 20;
+
       if (sesi.tipe === "sekolah") {
         sesi.kodeUjian = `KLS${sesi.nomorKelas}-${sesi.kodeMapel.toUpperCase()}-B${sesi.nomorBab}-S${sesi.nomorSesi}`;
+      } else if (sesi.tipe === "uas") {
+        sesi.kodeUjian = `KLS${sesi.nomorKelas}-${sesi.kodeMapel.toUpperCase()}-UAS${sesi.nomorSesi}`;
       } else {
         sesi.kodeUjian = `${sesi.tipe.toUpperCase()}-${sesi.kodeMapel.toUpperCase()}-S${sesi.nomorSesi}`;
       }
 
-      soalList = siapkanSoalAcak(bankSoalMentah, 20);
+      soalList = siapkanSoalAcak(bankSoalMentah, targetMaks);
       jawabanUser = new Array(soalList.length).fill(null);
       idxSoal = 0;
 
       renderSoal();
+
+      if (sesi.tipe === "uas") {
+        mulaiTimerUAS(45);
+      } else {
+        hentikanTimerUAS();
+      }
     }
 
     function lompatSoal(targetIdx) {
@@ -2054,8 +2067,10 @@ function hentikanTimerUAS() {
         <div class="form-box">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <span style="font-size:0.84rem; font-weight:700; color:#4f46e5;">${sesi.namaSesi} • Soal ${idxSoal + 1} / ${soalList.length}</span>
-            <span style="font-size:0.8rem; font-weight:700; color:#15803d; background:#dcfce7; padding:3px 10px; border-radius:20px;">Dijawab: ${jmlDijawab}/${soalList.length}</span>
-          </div>
+                      <div style="display:flex; gap:6px; align-items:center;">
+              ${sesi.tipe === "uas" ? `<span id="badge-timer-uas" style="font-size:0.8rem; font-weight:700; color:#92400e; background:#fef3c7; padding:3px 10px; border-radius:20px;">⏱️ ${String(Math.floor(sisaDetikUas / 60)).padStart(2, "0")}:${String(sisaDetikUas % 60).padStart(2, "0")}</span>` : ""}
+              <span style="font-size:0.8rem; font-weight:700; color:#15803d; background:#dcfce7; padding:3px 10px; border-radius:20px;">Dijawab: ${jmlDijawab}/${soalList.length}</span>
+            </div>
           <div class="nav-soal-grid">${gridNomor}</div>
           <p style="font-size:0.75rem; color:#64748b; margin-bottom:12px;">🟩 Hijau: Sudah dijawab • ⬜ Putih: Belum dijawab • 🔀 Soal Acak</p>
           ${blokVisualSoal}
@@ -2078,7 +2093,9 @@ function hentikanTimerUAS() {
 
 
           function selesaiKuis(otomatis) {
-      const belumDijawab = jawabanUser.filter(j => j === null).length;
+     hentikanTimerUAS();
+
+            const belumDijawab = jawabanUser.filter(j => j === null).length;
       if (!otomatis && belumDijawab > 0) {
         if (!confirm(`Masih ada ${belumDijawab} soal yang belum dijawab. Yakin ingin menyelesaikan ujian sekarang?`)) return;
       }
