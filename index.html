@@ -1511,6 +1511,141 @@
       document.body.appendChild(sm);
     }
 
+      // ============================================================================
+// MODUL UAS 1 (SEMESTER GANJIL) & UAS 2 (SEMESTER GENAP) OTOMATIS + TIMER
+// ============================================================================
+let timerUasInterval = null;
+let sisaDetikUas = 0;
+
+/**
+ * 1. GENERATOR SOAL UAS 1 & UAS 2 OTOMATIS (30 SOAL ACAK PROPORSIONAL PER BAB)
+ * @param {number|string} kelas - Contoh: 1..12
+ * @param {string} kodeMapel - Contoh: "mtk", "ipa", "fisika"
+ * @param {number} totalBab - Total bab pada mapel tersebut (mapel.bab.length)
+ * @param {number} semester - 1 untuk UAS 1 (Ganjil), 2 untuk UAS 2 (Genap)
+ * @param {number} targetSoal - Default 30 soal
+ */
+async function buatSoalUAS(kelas, kodeMapel, totalBab, semester = 1, targetSoal = 30) {
+  // Pastikan file master mapel dimuat terlebih dahulu
+  await muatFileSoalDariNama(`kls${kelas}_${kodeMapel}_bab1_sesi1.js`);
+
+  // Tentukan rentang Bab Semester 1 vs Semester 2 secara otomatis
+  const batasTengah = Math.ceil(totalBab / 2);
+  let babMulai = 1;
+  let babAkhir = totalBab;
+
+  if (totalBab >= 4) {
+    if (semester === 1) {
+      babMulai = 1;
+      babAkhir = batasTengah;
+    } else {
+      babMulai = batasTengah + 1;
+      babAkhir = totalBab;
+    }
+  } else if (totalBab === 3) {
+    // Jika total 3 bab: UAS 1 (Bab 1-2), UAS 2 (Bab 2-3)
+    babMulai = semester === 1 ? 1 : 2;
+    babAkhir = semester === 1 ? 2 : 3;
+  }
+
+  let kumpulanSoalPerBab = [];
+
+  // Kumpulkan seluruh soal (sesi 1, 2, 3) dari rentang Bab semester terpilih
+  for (let b = babMulai; b <= babAkhir; b++) {
+    let soalBabIni = [];
+    for (let s = 1; s <= 3; s++) {
+      const key = `kls${kelas}_${kodeMapel}_bab${b}_sesi${s}`;
+      if (Array.isArray(window.BANK_SOAL_MASTER[key])) {
+        soalBabIni = soalBabIni.concat(window.BANK_SOAL_MASTER[key]);
+      }
+    }
+    if (soalBabIni.length > 0) {
+      // Acak internal soal di dalam bab ini
+      kumpulanSoalPerBab.push(soalBabIni.sort(() => Math.random() - 0.5));
+    }
+  }
+
+  if (kumpulanSoalPerBab.length === 0) {
+    alert(`Bank soal untuk UAS ${semester} mata pelajaran ini belum tersedia.`);
+    return [];
+  }
+
+  // Ambil soal secara bergiliran (round-robin) agar setiap bab terwakili merata
+  const soalTerpilih = [];
+  let putaran = 0;
+
+  while (soalTerpilih.length < targetSoal) {
+    let adaSoalDiambil = false;
+    for (let i = 0; i < kumpulanSoalPerBab.length; i++) {
+      if (soalTerpilih.length >= targetSoal) break;
+      if (putaran < kumpulanSoalPerBab[i].length) {
+        soalTerpilih.push(kumpulanSoalPerBab[i][putaran]);
+        adaSoalDiambil = true;
+      }
+    }
+    if (!adaSoalDiambil) break;
+    putaran++;
+  }
+
+  // Acak final urutan 30 soal UAS
+  return soalTerpilih.sort(() => Math.random() - 0.5);
+}
+
+/**
+ * 2. TIMER HITUNG MUNDUR 45 MENIT
+ */
+function mulaiTimerUAS(durasiMenit = 45, idElemenTimer = "timer-ujian", onWaktuHabis) {
+  hentikanTimerUAS();
+  sisaDetikUas = durasiMenit * 60;
+
+  const el = document.getElementById(idElemenTimer);
+  if (el) el.style.display = "inline-block";
+
+  const renderTimer = () => {
+    const targetEl = document.getElementById(idElemenTimer);
+    if (!targetEl) return;
+
+    const menit = Math.floor(sisaDetikUas / 60);
+    const detik = sisaDetikUas % 60;
+    targetEl.textContent = `⏱️ Sisa Waktu UAS: ${String(menit).padStart(2, "0")}:${String(detik).padStart(2, "0")}`;
+
+    // Peringatan merah jika sisa waktu <= 5 menit
+    if (sisaDetikUas <= 300) {
+      targetEl.style.background = "#fee2e2";
+      targetEl.style.color = "#dc2626";
+      targetEl.style.fontWeight = "bold";
+    } else {
+      targetEl.style.background = "#fef3c7";
+      targetEl.style.color = "#92400e";
+      targetEl.style.fontWeight = "600";
+    }
+  };
+
+  renderTimer();
+
+  timerUasInterval = setInterval(() => {
+    sisaDetikUas--;
+    renderTimer();
+
+    if (sisaDetikUas <= 0) {
+      hentikanTimerUAS();
+      alert("⏰ Waktu UAS (45 Menit) telah habis! Jawaban Anda otomatis dikumpulkan.");
+      if (typeof onWaktuHabis === "function") {
+        onWaktuHabis();
+      }
+    }
+  }, 1000);
+}
+
+function hentikanTimerUAS() {
+  if (timerUasInterval) {
+    clearInterval(timerUasInterval);
+    timerUasInterval = null;
+  }
+  const el = document.getElementById("timer-ujian");
+  if (el) el.style.display = "none";
+}
+
 
     let timerMotivasi, idxMotivasi = 0;
     let bankSoalMentah = [], soalList = [], jawabanUser = [], idxSoal = 0;
