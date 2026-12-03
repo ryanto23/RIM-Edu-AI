@@ -2317,5 +2317,121 @@
 <script src="soal/cpns_tiu_master.js"></script>
 <script src="soal/cpns_tkp_master.js"></script>
 <script src="soal/cpns_cat_master.js"></script>
+<script>
+  // Inisialisasi wadah bank soal global & cache script yang sudah dimuat
+  window.BANK_SOAL_MASTER = window.BANK_SOAL_MASTER || {};
+  const LOADED_SCRIPTS = new Set();
+
+  /**
+   * 1. DYNAMIC SCRIPT LOADER
+   * Memuat file soal/kls{kelas}_{kodeMapel}_master.js secara dinamis saat dipilih siswa
+   */
+  function muatFileSoal(kelas, kodeMapel) {
+    return new Promise((resolve, reject) => {
+      const filePath = `soal/kls${kelas}_${kodeMapel}_master.js`;
+
+      // Jika file sudah pernah dimuat sebelumnya, langsung lanjut tanpa reload
+      if (LOADED_SCRIPTS.has(filePath)) {
+        resolve(true);
+        return;
+      }
+
+      const script = document.createElement("script");
+      script.src = filePath;
+      script.async = true;
+
+      script.onload = () => {
+        LOADED_SCRIPTS.add(filePath);
+        resolve(true);
+      };
+
+      script.onerror = () => {
+        // File belum dibuat / belum diunggah di folder soal/
+        reject(new Error(`File soal belum tersedia: ${filePath}`));
+      };
+
+      document.body.appendChild(script);
+    });
+  }
+
+  /**
+   * 2. ALGORITMA PENGACAK (FISHER-YATES SHUFFLE)
+   * Mengacak array secara adil tanpa mengubah array aslinya
+   */
+  function acakArray(arr) {
+    const hasil = [...arr];
+    for (let i = hasil.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [hasil[i], hasil[j]] = [hasil[j], hasil[i]];
+    }
+    return hasil;
+  }
+
+  /**
+   * 3. PENGACAK SOAL & OPSI JAWABAN (A, B, C, D) OTOMATIS
+   * Mengacak urutan soal sekaligus mengacak posisi opsi A-D sambil memperbarui kunci (b)
+   */
+  function siapkanSoalAcak(daftarSoalAsli, acakUrutanSoal = true, acakPosisiOpsi = true) {
+    // Kloning & acak urutan soal
+    const soalTerproses = (acakUrutanSoal ? acakArray(daftarSoalAsli) : [...daftarSoalAsli]).map((item) => {
+      if (!acakPosisiOpsi) {
+        return { ...item, p: [...item.p] };
+      }
+
+      // Pasangkan setiap teks opsi dengan indeks aslinya untuk melacak kunci jawaban benar
+      const opsiBerindeks = item.p.map((teksOpsi, idx) => ({
+        teks: teksOpsi,
+        adalahBenar: idx === item.b
+      }));
+
+      // Acak posisi opsi A, B, C, D
+      const opsiTeracak = acakArray(opsiBerindeks);
+
+      // Cari indeks baru dari jawaban yang benar (0, 1, 2, atau 3)
+      const kunciBaru = opsiTeracak.findIndex((o) => o.adalahBenar);
+
+      return {
+        q: item.q,
+        p: opsiTeracak.map((o) => o.teks),
+        b: kunciBaru,
+        bahas: item.bahas || ""
+      };
+    });
+
+    return soalTerproses;
+  }
+
+  /**
+   * 4. FUNGSI UTAMA MEMULAI SESI KUIS (DENGAN FALLBACK AMAN)
+   * Contoh pemanggilan: mulaiSesiKuis(7, "mtk", 1, 1) -> memuat kls7_mtk_bab1_sesi1
+   */
+  async function mulaiSesiKuis(kelas, kodeMapel, nomorBab, nomorSesi) {
+    const keySoal = `kls${kelas}_${kodeMapel}_bab${nomorBab}_sesi${nomorSesi}`;
+
+    try {
+      // Langkah A: Muat file JS mapel terkait secara dinamis
+      await muatFileSoal(kelas, kodeMapel);
+
+      // Langkah B: Ambil data soal berdasarkan key
+      const dataMentah = window.BANK_SOAL_MASTER[keySoal];
+
+      // Langkah C: Cek jika file sudah ada tapi Bab/Sesi tersebut belum diisi
+      if (!dataMentah || dataMentah.length === 0) {
+        alert(`Bank soal untuk sesi ini (${keySoal}) sedang dalam tahap penyusunan. Silakan pilih bab atau sesi lainnya!`);
+        return null;
+      }
+
+      // Langkah D: Acak soal dan opsi jawaban siap tampil di layar
+      const soalSiapKuis = siapkanSoalAcak(dataMentah, true, true);
+      return soalSiapKuis;
+
+    } catch (err) {
+      // Langkah E: Fallback jika file .js untuk mapel tersebut belum diunggah ke folder soal/
+      console.warn(err.message);
+      alert(`Materi soal untuk mata pelajaran ini (Kelas ${kelas}) segera hadir! Silakan pilih mata pelajaran lain yang sudah tersedia.`);
+      return null;
+    }
+  }
+</script>
 </body>
 </html>
