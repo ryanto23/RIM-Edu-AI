@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ryanto23.github.io/ujinalar/sitemap.xml
