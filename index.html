@@ -2325,6 +2325,7 @@
             ? `pilihSesiSekolah(${sesi.nomorBab}, '${esc(sesi.namaBab)}')`
             : `pilihSesiTesKhusus('${sesi.tipe}', '${sesi.kodeMapel}', '${esc(sesi.namaMapel)}')`);
 
+       const infoGelar = dapatkanGelarPemikir(nilai);
       const tombolLatihSalah = daftarSoalSalahTerakhir.length > 0
         ? `<button class="btn-primary" style="background:linear-gradient(135deg,#ea580c,#c2410c);" onclick="mulaiLatihSoalSalah()">🎯 Latih Ulang Soal yang Salah Saja (${daftarSoalSalahTerakhir.length} Soal)</button>`
         : `<div style="background:#dcfce7; color:#15803d; padding:10px; border-radius:10px; font-weight:700; font-size:0.88rem;">🏆 Luar Biasa! Semua Soal Dijawab Benar (100%)</div>`;
@@ -2337,17 +2338,29 @@
             Peserta: <b>${esc(sesi.nama)}</b><br>
             ${esc(labelKelas)} • ${esc(labelUjian)}
           </p>
-          <h1 style="font-size:3.5rem; font-weight:800; color:#4f46e5; margin:10px 0;">${nilai}</h1>
+          <div style="display:inline-block; margin-top:10px; padding:6px 16px; border-radius:999px; background:#1e1b4b; color:${infoGelar.warna}; font-weight:800; font-size:0.84rem; letter-spacing:0.3px;">
+            ${infoGelar.ikon} ${infoGelar.gelar}
+          </div>
+          <h1 style="font-size:3.5rem; font-weight:800; color:#4f46e5; margin:8px 0;">${nilai}</h1>
           <p style="font-size:0.9rem; color:#334155; margin-bottom:18px;">
             Jawaban Benar: <b>${skor}</b> dari <b>${soalList.length}</b> soal
           </p>
           <div style="display:flex; gap:8px; flex-direction:column;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button type="button" class="btn-primary" style="margin:0; padding:12px 8px; background:linear-gradient(135deg,#8b5cf6,#6d28d9); font-size:0.84rem;" onclick="buatDanUnduhKartuStory('${esc(sesi.nama)}', '${esc(labelKelas)}', '${esc(labelUjian)}', ${nilai}, ${skor}, ${soalList.length})">
+                📸 Kartu IG Story / TikTok
+              </button>
+              <button type="button" class="btn-primary" style="margin:0; padding:12px 8px; background:linear-gradient(135deg,#16a34a,#15803d); font-size:0.84rem;" onclick="tantangTemanWA('${esc(sesi.nama)}', '${esc(labelKelas)}', '${esc(labelUjian)}', ${nilai})">
+                📲 Tantang Teman WA
+              </button>
+            </div>
             ${tombolLatihSalah}
             <button class="btn-primary" onclick="${aksiUlangi}">🔄 Ulangi ${esc(sesi.namaSesi.replace(" • Perbaikan", ""))} (Soal Diacak Baru)</button>
             <button class="btn-primary" style="background:#0ea5e9;" onclick="${aksiSesiLain}">📝 ${sesi.tipe === "uas" ? "Kembali ke Daftar Bab & UAS" : "Pilih Sesi Lainnya"}</button>
             <button class="btn-back" style="margin:0; padding:12px;" onclick="bukaMenu('home')">🏠 Kembali ke Beranda</button>
           </div>
         </div>
+
         <div class="form-box">
           <h3 style="font-size:1.05rem; margin-bottom:8px;">📋 Kunci Jawaban & Pembahasan</h3>
           ${riwayat.map((r, i) => `
