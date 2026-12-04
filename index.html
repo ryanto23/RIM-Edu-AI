@@ -2166,29 +2166,29 @@
       return { totalSesi, totalXP, level, xpLevelIni, persenProgress, gelarLevel, streakHari, sudahBelajarHariIni, badges };
     }
 
-    function renderKartuProfilGamifikasi() {
+      function renderKartuProfilGamifikasi() {
       const st = hitungStatistikSiswa();
       return `
-        <div class="form-box" style="background:linear-gradient(135deg,#1e1b4b,#312e81); color:#fff; border:none; margin-bottom:14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div class="form-box" style="background:linear-gradient(135deg,#1e1b4b,#312e81); color:#fff; border:none; padding:11px 12px; margin-bottom:10px; border-radius:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
             <div>
-              <span style="font-size:0.75rem; background:rgba(255,255,255,0.15); padding:3px 10px; border-radius:20px; color:#c7d2fe; font-weight:700;">⭐ LEVEL ${st.level} • ${st.gelarLevel}</span>
-              <div style="font-size:0.82rem; color:#cbd5e1; margin-top:6px;">Total XP: <b style="color:#fde047;">${st.totalXP} XP</b> (${st.totalSesi} Sesi Selesai)</div>
+              <span style="font-size:0.68rem; background:rgba(255,255,255,0.15); padding:2px 8px; border-radius:20px; color:#c7d2fe; font-weight:700;">⭐ LEVEL ${st.level} • ${st.gelarLevel}</span>
+              <div style="font-size:0.74rem; color:#cbd5e1; margin-top:4px;">Total XP: <b style="color:#fde047;">${st.totalXP} XP</b> (${st.totalSesi} Sesi)</div>
             </div>
-            <div style="text-align:center; background:rgba(255,255,255,0.12); padding:8px 12px; border-radius:12px;">
-              <div style="font-size:1.25rem; font-weight:800; color:#fb923c;">🔥 ${st.streakHari}</div>
-              <div style="font-size:0.68rem; color:#e2e8f0;">Hari Aktif</div>
+            <div style="text-align:center; background:rgba(255,255,255,0.12); padding:5px 10px; border-radius:10px;">
+              <div style="font-size:1rem; font-weight:800; color:#fb923c; line-height:1.1;">🔥 ${st.streakHari}</div>
+              <div style="font-size:0.6rem; color:#e2e8f0;">Hari Aktif</div>
             </div>
           </div>
-          <div style="background:rgba(255,255,255,0.15); height:8px; border-radius:99px; overflow:hidden; margin-bottom:12px;">
+          <div style="background:rgba(255,255,255,0.15); height:5px; border-radius:99px; overflow:hidden; margin-bottom:8px;">
             <div style="width:${st.persenProgress}%; height:100%; background:linear-gradient(90deg,#fbbf24,#34d399);"></div>
           </div>
-          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center;">
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px; text-align:center;">
             ${st.badges.map(b => `
-              <div style="background:${b.terbuka ? "rgba(255,255,255,0.16)" : "rgba(15,23,42,0.4)"}; padding:8px 4px; border-radius:10px; opacity:${b.terbuka ? "1" : "0.5"}; border:1px solid ${b.terbuka ? "rgba(253,224,71,0.4)" : "transparent"};">
-                <div style="font-size:1.2rem;">${b.terbuka ? b.ikon : "🔒"}</div>
-                <div style="font-size:0.7rem; font-weight:700; margin-top:2px; color:#fff;">${b.nama}</div>
-                <div style="font-size:0.62rem; color:#cbd5e1;">${b.syarat}</div>
+              <div style="background:${b.terbuka ? "rgba(255,255,255,0.16)" : "rgba(15,23,42,0.4)"}; padding:5px 3px; border-radius:8px; opacity:${b.terbuka ? "1" : "0.5"}; border:1px solid ${b.terbuka ? "rgba(253,224,71,0.4)" : "transparent"};">
+                <div style="font-size:0.95rem; line-height:1.1;">${b.terbuka ? b.ikon : "🔒"}</div>
+                <div style="font-size:0.63rem; font-weight:700; margin-top:2px; color:#fff;">${b.nama}</div>
+                <div style="font-size:0.55rem; color:#cbd5e1;">${b.syarat}</div>
               </div>
             `).join("")}
           </div>
