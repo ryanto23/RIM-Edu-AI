@@ -2021,16 +2021,55 @@
       jawabanUser[idxSoal] = i;
       renderSoal();
     }
+    // ============================================================================
+    // PEMFORMAT NOTASI MATEMATIKA & IPA OTOMATIS (PANGKAT, AKAR, PECAHAN, KIMIA)
+    // ============================================================================
+    function formatTeksEdu(teksMentah) {
+      let t = esc(String(teksMentah || ""));
 
-    function renderVisual(imgUrl, svgCode, kelasCss) {
+      // 1. Pangkat eksplisit dengan tanda ^ (contoh: x^2, 10^-5, (x+1)^3, 2^n)
+      t = t.replace(/\^(\([^)]+\)|-?[a-zA-Z0-9]+)/g, (_, pangkat) => {
+        const bersih = pangkat.replace(/^\(|\)$/g, "");
+        return `<sup style="font-size:0.75em; line-height:0;">${bersih}</sup>`;
+      });
+
+      // 2. Satuan luas & volume otomatis (cm2 -> cm², m3 -> m³, km2 -> km²)
+      t = t.replace(/\b(mm|cm|dm|m|dam|hm|km)(2|3)\b/g, '$1<sup style="font-size:0.75em; line-height:0;">$2</sup>');
+
+      // 3. Simbol akar kuadrat: sqrt(x) -> √x atau sqrt 16 -> √16
+      t = t.replace(/\bsqrt\s*\(([^)]+)\)/gi, '<span style="white-space:nowrap;">√<span style="text-decoration:overline;">$1</span></span>');
+      t = t.replace(/\bsqrt\s+([a-zA-Z0-9]+)/gi, '√$1');
+
+      // 4. Rumus kimia umum (H2O, CO2, O2, H2SO4, NH3, CH4, dll.)
+      t = t.replace(/\b(H2O|CO2|O2|N2|H2|Cl2|NH3|CH4|H2SO4|HCl|NaOH|CaCO3|Fe2O3|C6H12O6)\b/g, (rumus) => {
+        return rumus.replace(/(\d+)/g, '<sub style="font-size:0.75em; line-height:0;">$1</sub>');
+      });
+
+      // 5. Simbol perbandingan & operasi matematika
+      t = t.replace(/&lt;=/g, "≤")
+           .replace(/&gt;=/g, "≥")
+           .replace(/!=/g, "≠")
+           .replace(/\+-/g, "±")
+           .replace(/-&gt;/g, "→");
+
+      // 6. Pecahan angka murni di luar tanggal/URL (contoh: 1/2, 3/4, 5/8)
+      t = t.replace(/(^|[\s(=+\-×÷])(\d{1,3})\/(\d{1,3})(?=[\s).,;?!+\-×÷=]|$)/g,
+        '$1<span style="display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; font-size:0.8em; line-height:1.05; margin:0 2px;"><span style="border-bottom:1px solid currentColor; padding:0 2px;">$2</span><span style="padding:0 2px;">$3</span></span>'
+      );
+
+      return t;
+    }
+
+       function renderVisual(imgUrl, svgCode, kelasCss) {
       if (svgCode && String(svgCode).trim().startsWith("<svg")) {
         return `<div class="${kelasCss}" style="padding:8px; overflow:auto;">${svgCode}</div>`;
       }
       if (imgUrl) {
-        return `<img src="${esc(imgUrl)}" class="${kelasCss}" alt="Gambar">`;
+        return `<img src="${esc(imgUrl)}" class="${kelasCss}" alt="Gambar" onerror="this.style.display='none'">`;
       }
       return "";
     }
+
 
        let audioPutarCount = {};
 
@@ -2127,9 +2166,9 @@
           </div>`;
       }
 
-      app().innerHTML = `
+           app().innerHTML = `
         <div class="form-box">
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
             <span style="font-size:0.84rem; font-weight:700; color:#4f46e5;">${sesi.namaSesi} • Soal ${idxSoal + 1} / ${soalList.length}</span>
             <span style="font-size:0.8rem; font-weight:700; color:#15803d; background:#dcfce7; padding:3px 10px; border-radius:20px; white-space:nowrap;">Dijawab: ${jmlDijawab}/${soalList.length}</span>
           </div>
@@ -2143,7 +2182,7 @@
           <p style="font-size:0.75rem; color:#64748b; margin-bottom:12px;">🟩 Hijau: Sudah dijawab • ⬜ Putih: Belum dijawab • 🔀 Soal Acak</p>
           ${blokVisualSoal}
           ${blokAudioPlayer}
-          <p style="font-size:1rem; font-weight:600; margin-bottom:16px; line-height:1.5;">${esc(teksTampil)}</p>
+          <p style="font-size:1rem; font-weight:600; margin-bottom:16px; line-height:1.65;">${formatTeksEdu(teksTampil)}</p>
           <div class="list-menu">
             ${s.p.map((pil, i) => {
               const terpilih = jawabanUser.at(idxSoal) === i ? "opt-selected" : "";
@@ -2151,7 +2190,7 @@
               const urlImgOpsi = Array.isArray(s.pImg) ? (s.pImg.at(i) || "") : "";
               const svgOpsi = Array.isArray(s.pSvg) ? (s.pSvg.at(i) || "") : "";
               const blokVisualOpsi = renderVisual(urlImgOpsi, svgOpsi, "opsi-img");
-              return `<button type="button" class="list-item ${terpilih}" style="width:100%; text-align:left; align-items:flex-start;" onclick="pilihJawaban(${i})"><div><span><b style="color:#4f46e5; margin-right:6px;">${abjad.at(i)}.</b> ${esc(pil)}</span>${blokVisualOpsi}</div><span>${ikon}</span></button>`;
+              return `<button type="button" class="list-item ${terpilih}" style="width:100%; text-align:left; align-items:flex-start;" onclick="pilihJawaban(${i})"><div><span style="line-height:1.55;"><b style="color:#4f46e5; margin-right:6px;">${abjad.at(i)}.</b> ${formatTeksEdu(pil)}</span>${blokVisualOpsi}</div><span>${ikon}</span></button>`;
             }).join("")}
           </div>
           <div class="quiz-footer">${tombolSebelumnya}${tombolSelanjutnya}</div>
@@ -2524,10 +2563,11 @@
           ${riwayat.map((r, i) => `
             <div style="border-bottom:1px solid #e2e8f0; padding:10px 0; font-size:0.88rem; line-height:1.5;">
               ${r.visSoal}
-              <b>${i + 1}. ${esc(r.q)}</b><br>
-              <span style="color:${r.ok ? "#16a34a" : "#dc2626"}; font-weight:600;">Jawabanmu: ${esc(r.u)} (${r.ok ? "Benar" : "Salah"})</span>${r.visU}<br>
-              ${!r.ok ? `<span>Jawaban Benar: <b style="color:#16a34a;">${esc(r.b)}</b>${r.visB}<br></span>` : ""}
-              <small style="color:#64748b;">💡 ${esc(r.bahas)}</small>
+             <b>${i + 1}. ${formatTeksEdu(r.q)}</b><br>
+<span style="color:${r.ok ? "#16a34a" : "#dc2626"}; font-weight:600;">Jawabanmu: ${formatTeksEdu(r.u)} (${r.ok ? "Benar" : "Salah"})</span>${r.visU}<br>
+${!r.ok ? `<span>Jawaban Benar: <b style="color:#16a34a;">${formatTeksEdu(r.b)}</b>${r.visB}<br></span>` : ""}
+<small style="color:#64748b;">💡 ${formatTeksEdu(r.bahas)}</small>
+
             </div>`).join("")}
         </div>`;
     }
