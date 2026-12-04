@@ -2914,6 +2914,7 @@
   </div>
 
     <script>
+   <script>
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -2927,10 +2928,6 @@
       return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     }
 
-    function adalahPerangkatIOS() {
-      return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
-    }
-
     function tampilkanBannerInstallPWA() {
       if (sudahTerinstallPWA()) return;
       const banner = document.getElementById("banner-install-pwa");
@@ -2938,15 +2935,14 @@
       const btn = document.getElementById("btn-klik-install-pwa");
       if (!banner) return;
 
-      if (adalahPerangkatIOS()) {
-        teks.innerHTML = 'Ketuk ikon <b>Bagikan (⬆️)</b> lalu pilih <b>"Tambah ke Layar Utama"</b>';
-        btn.style.display = "none";
-        banner.style.display = "block";
-      } else if (deferredPromptPWA) {
+      if (deferredPromptPWA) {
         teks.innerHTML = "Akses kuis lebih cepat, layar penuh & hemat kuota!";
-        btn.style.display = "inline-block";
-        banner.style.display = "block";
+        btn.textContent = "Install";
+      } else {
+        teks.innerHTML = "Pasang di layar utama HP agar terbuka layar penuh!";
+        btn.textContent = "Pasang";
       }
+      banner.style.display = "block";
     }
 
     function tutupBannerInstallSementara() {
@@ -2957,28 +2953,31 @@
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPromptPWA = e;
-      setTimeout(tampilkanBannerInstallPWA, 2000);
-      clearInterval(intervalPengingatPWA);
-      intervalPengingatPWA = setInterval(() => {
-        if (!sudahTerinstallPWA() && deferredPromptPWA) tampilkanBannerInstallPWA();
-      }, 45000);
+      tampilkanBannerInstallPWA();
     });
 
     document.getElementById("btn-klik-install-pwa")?.addEventListener("click", async () => {
-      if (!deferredPromptPWA) return;
-      deferredPromptPWA.prompt();
-      const { outcome } = await deferredPromptPWA.userChoice;
-      if (outcome === "accepted") {
-        tutupBannerInstallSementara();
-        clearInterval(intervalPengingatPWA);
+      if (deferredPromptPWA) {
+        deferredPromptPWA.prompt();
+        const { outcome } = await deferredPromptPWA.userChoice;
+        if (outcome === "accepted") {
+          tutupBannerInstallSementara();
+          clearInterval(intervalPengingatPWA);
+        }
+        deferredPromptPWA = null;
+      } else {
+        const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+        alert(isIOS
+          ? "Cara Pasang di iPhone/iPad:\n1. Ketuk ikon Bagikan (⬆️) di bawah layar Safari.\n2. Pilih 'Tambah ke Layar Utama' (Add to Home Screen)."
+          : "Cara Pasang Aplikasi Ujinalar:\n1. Ketuk ikon titik tiga (⋮) di pojok kanan atas browser.\n2. Pilih 'Tambahkan ke Layar Utama' atau 'Install Aplikasi'."
+        );
       }
-      deferredPromptPWA = null;
     });
 
     window.addEventListener("load", () => {
-      if (adalahPerangkatIOS() && !sudahTerinstallPWA()) {
-        setTimeout(tampilkanBannerInstallPWA, 3000);
-        intervalPengingatPWA = setInterval(tampilkanBannerInstallPWA, 60000);
+      if (!sudahTerinstallPWA()) {
+        setTimeout(tampilkanBannerInstallPWA, 2000);
+        intervalPengingatPWA = setInterval(tampilkanBannerInstallPWA, 45000);
       }
     });
 
@@ -2990,4 +2989,5 @@
   </script>
 </body>
 </html>
+
 
