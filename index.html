@@ -2229,12 +2229,34 @@
       link.click();
     }
 
-    function tantangTemanWA(nama, labelKelas, labelUjian, nilai) {
+      async function tantangTemanWA(nama, labelKelas, labelUjian, nilai) {
       const infoGelar = dapatkanGelarPemikir(nilai);
-      const urlWeb = window.location.href.split("?")[0];
-      const pesan = `🔥 *TANTANGAN KUIS AKADEMIK!* 🔥\n\nHalo! Saya *${nama}* baru saja menyelesaikan:\n📚 *${labelKelas} - ${labelUjian}*\n🏆 Skor Saya: *${nilai}/100*\n${infoGelar.ikon} Gelar: *${infoGelar.gelar}*\n\nBerani adu skor dan kalahkan nilaiku? Coba kerjakan di sini:\n👉 ${urlWeb}`;
-      window.open(`https://wa.me{encodeURIComponent(pesan)}`, "_blank");
+      const urlMentah = window.location.href.split("?")[0];
+      const adalahLokal = urlMentah.startsWith("file:") || urlMentah.includes("127.0.0.1") || urlMentah.includes("localhost");
+      const barisLink = adalahLokal ? "(Buka aplikasi web kuis ini di browsermu!)" : `👉 ${urlMentah}`;
+
+      const pesan = `🔥 *TANTANGAN KUIS AKADEMIK!* 🔥\n\nHalo! Saya *${nama}* baru saja menyelesaikan:\n📚 *${labelKelas} - ${labelUjian}*\n🏆 Skor Saya: *${nilai}/100*\n${infoGelar.ikon} Gelar: *${infoGelar.gelar}*\n\nBerani adu skor dan kalahkan nilaiku? Coba kerjakan sekarang:\n${barisLink}`;
+
+      // 1. Selalu salin otomatis ke clipboard sebagai cadangan instan
+      try {
+        await navigator.clipboard.writeText(pesan);
+      } catch (e) {}
+
+      // 2. Jika dibuka di HP yang mendukung menu Share bawaan
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Tantangan Kuis Akademik", text: pesan });
+          return;
+        } catch (err) {
+          if (err.name === "AbortError") return;
+        }
+      }
+
+      // 3. Fallback ke WhatsApp Web / API resmi + notifikasi teks tersalin
+      alert("✅ Teks tantangan sudah otomatis disalin! Anda tinggal Tempel (Paste) di WhatsApp jika tab WA tidak terbuka otomatis.");
+      window.open(`https://whatsapp.com{encodeURIComponent(pesan)}`, "_blank");
     }
+
 
     let daftarSoalSalahTerakhir = [];
 
