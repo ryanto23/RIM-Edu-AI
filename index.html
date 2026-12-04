@@ -2104,6 +2104,138 @@
         </div>`;
     }
 
+          // ============================================================================
+    // MODUL KARTU HASIL SHAREABLE (IG STORY / TIKTOK 1080x1920) & TANTANG TEMAN
+    // ============================================================================
+    function dapatkanGelarPemikir(nilai) {
+      if (nilai >= 95) return { gelar: "TOP 3% PEMIKIR STRATEGIS", warna: "#fbbf24", ikon: "👑" };
+      if (nilai >= 85) return { gelar: "TOP 10% ANALIS CEPAT", warna: "#34d399", ikon: "⚡" };
+      if (nilai >= 75) return { gelar: "PEMBELAJAR TANGGUH", warna: "#38bdf8", ikon: "🎯" };
+      if (nilai >= 60) return { gelar: "PENJELAJAH PENGETAHUAN", warna: "#c084fc", ikon: "🧭" };
+      return { gelar: "PEJUANG PANTANG MENYERAH", warna: "#fb7185", ikon: "🔥" };
+    }
+
+    function buatDanUnduhKartuStory(nama, labelKelas, labelUjian, nilai, skor, totalSoal) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext("2d");
+
+      // 1. Background Gradien Modern (Deep Indigo -> Slate Dark)
+      const gradBg = ctx.createLinearGradient(0, 0, 1080, 1920);
+      gradBg.addColorStop(0, "#1e1b4b");
+      gradBg.addColorStop(0.5, "#312e81");
+      gradBg.addColorStop(1, "#0f172a");
+      ctx.fillStyle = gradBg;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      // Dekorasi Lingkaran Cahaya Estetik
+      ctx.fillStyle = "rgba(99, 102, 241, 0.18)";
+      ctx.beginPath();
+      ctx.arc(920, 260, 340, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(14, 165, 233, 0.14)";
+      ctx.beginPath();
+      ctx.arc(160, 1620, 380, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Header Brand
+      ctx.fillStyle = "#a5b4fc";
+      ctx.font = "bold 36px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("✨ HASIL TES & PENALARAN AKADEMIK ✨", 540, 170);
+
+      // 3. Kartu Utama (Rounded Box)
+      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(90, 240, 900, 1280, 48);
+      ctx.fill();
+      ctx.stroke();
+
+      // 4. Badge Tipe Pemikir
+      const infoGelar = dapatkanGelarPemikir(nilai);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
+      ctx.beginPath();
+      ctx.roundRect(170, 310, 740, 84, 42);
+      ctx.fill();
+
+      ctx.fillStyle = infoGelar.warna;
+      ctx.font = "bold 34px sans-serif";
+      ctx.fillText(`${infoGelar.ikon} ${infoGelar.gelar}`, 540, 364);
+
+      // 5. Nama Peserta
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 54px sans-serif";
+      const namaTampil = nama.length > 22 ? nama.substring(0, 22) + "..." : nama;
+      ctx.fillText(namaTampil.toUpperCase(), 540, 500);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "34px sans-serif";
+      ctx.fillText(labelKelas, 540, 565);
+
+      // 6. Lingkaran Skor Besar
+      ctx.strokeStyle = infoGelar.warna;
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.arc(540, 820, 190, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 165px sans-serif";
+      ctx.fillText(String(nilai), 540, 875);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "bold 32px sans-serif";
+      ctx.fillText(`BENAR ${skor} DARI ${totalSoal} SOAL`, 540, 1080);
+
+      // 7. Keterangan Mapel (Potong rapi jika panjang)
+      ctx.fillStyle = "#e0e7ff";
+      ctx.font = "bold 36px sans-serif";
+      const mapelPotong = labelUjian.length > 38 ? labelUjian.substring(0, 38) + "..." : labelUjian;
+      ctx.fillText(mapelPotong, 540, 1180);
+
+      // 8. Kotak Ajakan Tantang Teman di Dalam Kartu
+      ctx.fillStyle = "rgba(79, 70, 229, 0.45)";
+      ctx.beginPath();
+      ctx.roundRect(150, 1260, 780, 190, 28);
+      ctx.fill();
+
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 36px sans-serif";
+      ctx.fillText("🔥 BERANI ADU SKOR DENGAN SAYA?", 540, 1335);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "30px sans-serif";
+      ctx.fillText("Coba kalahkan nilaiku di kuis ini sekarang!", 540, 1395);
+
+      // 9. Footer Link Web
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "28px sans-serif";
+      const linkWeb = window.location.href.split("?")[0];
+      const linkPotong = linkWeb.length > 48 ? linkWeb.substring(0, 48) + "..." : linkWeb;
+      ctx.fillText(linkPotong, 540, 1650);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "26px sans-serif";
+      ctx.fillText("Siap untuk IG Story, TikTok & Status WhatsApp", 540, 1710);
+
+      // Unduh otomatis sebagai file PNG
+      const link = document.createElement("a");
+      link.download = `Hasil-Kuis-${nama.replace(/[^a-z0-9]/gi, "_")}-Skor${nilai}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function tantangTemanWA(nama, labelKelas, labelUjian, nilai) {
+      const infoGelar = dapatkanGelarPemikir(nilai);
+      const urlWeb = window.location.href.split("?")[0];
+      const pesan = `🔥 *TANTANGAN KUIS AKADEMIK!* 🔥\n\nHalo! Saya *${nama}* baru saja menyelesaikan:\n📚 *${labelKelas} - ${labelUjian}*\n🏆 Skor Saya: *${nilai}/100*\n${infoGelar.ikon} Gelar: *${infoGelar.gelar}*\n\nBerani adu skor dan kalahkan nilaiku? Coba kerjakan di sini:\n👉 ${urlWeb}`;
+      window.open(`https://wa.me{encodeURIComponent(pesan)}`, "_blank");
+    }
+
     let daftarSoalSalahTerakhir = [];
 
     function mulaiLatihSoalSalah() {
