@@ -2060,25 +2060,22 @@
       return t;
     }
 
-          function renderVisual(imgUrl, svgCode, kelasCss) {
-      // Gabungkan pengecekan baik dari svgCode maupun imgUrl jika ternyata berisi kode <svg>
+         function renderVisual(imgUrl, svgCode, kelasCss) {
       const kandidatSvg = String(svgCode || "").trim();
       const kandidatImg = String(imgUrl || "").trim();
 
       if (kandidatSvg.includes("<svg")) {
-        return `<div class="${kelasCss}" style="display:flex; justify-content:center; align-items:center; width:100%; margin:0 auto 12px auto; padding:8px; background:#f8fafc; border-radius:12px; border:1px solid #e2e8f0; overflow-x:auto;">${kandidatSvg}</div>`;
+        return `<div class="${kelasCss}" style="display:block; width:100%; text-align:center; margin:0 auto 14px auto; padding:8px; background:#f8fafc; border-radius:12px; border:1px solid #cbd5e1; box-sizing:border-box;">${kandidatSvg}</div>`;
       }
       if (kandidatImg.includes("<svg")) {
-        return `<div class="${kelasCss}" style="display:flex; justify-content:center; align-items:center; width:100%; margin:0 auto 12px auto; padding:8px; background:#f8fafc; border-radius:12px; border:1px solid #e2e8f0; overflow-x:auto;">${kandidatImg}</div>`;
+        return `<div class="${kelasCss}" style="display:block; width:100%; text-align:center; margin:0 auto 14px auto; padding:8px; background:#f8fafc; border-radius:12px; border:1px solid #cbd5e1; box-sizing:border-box;">${kandidatImg}</div>`;
       }
       if (kandidatImg) {
-        // Jika path gambar relatif tanpa folder (misal "apel.png"), arahkan otomatis ke folder soal/ jika bukan http/data/./
         const srcFinal = /^(https?:|data:|\.|\/)/i.test(kandidatImg) ? kandidatImg : `./soal/${kandidatImg}`;
         return `<img src="${esc(srcFinal)}" class="${kelasCss}" style="display:block; max-width:100%; max-height:240px; margin:0 auto 12px auto; border-radius:10px;" alt="Ilustrasi Soal" onerror="this.style.display='none'">`;
       }
       return "";
     }
-
 
 
        let audioPutarCount = {};
