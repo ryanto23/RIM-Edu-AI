@@ -2095,20 +2095,49 @@
         </div>`;
     }
 
+    let daftarSoalSalahTerakhir = [];
+
+    function mulaiLatihSoalSalah() {
+      if (!Array.isArray(daftarSoalSalahTerakhir) || daftarSoalSalahTerakhir.length === 0) {
+        return alert("Tidak ada soal yang salah untuk dilatih ulang!");
+      }
+
+      // Acak ulang urutan soal yang salah sekaligus posisi opsi A-D nya
+      soalList = siapkanSoalAcak(daftarSoalSalahTerakhir, daftarSoalSalahTerakhir.length);
+      jawabanUser = new Array(soalList.length).fill(null);
+      idxSoal = 0;
+
+      // Ubah label sesi menjadi mode perbaikan tanpa timer agar siswa fokus belajar
+      hentikanTimerUAS();
+      if (sesi.tipe === "uas") sesi.tipe = "sekolah";
+      if (!sesi.namaSesi.includes("Perbaikan")) {
+        sesi.namaSesi = `${sesi.namaSesi} • Perbaikan`;
+      }
+
+      renderSoal();
+    }
 
           function selesaiKuis(otomatis) {
-     hentikanTimerUAS();
+      hentikanTimerUAS();
 
-            const belumDijawab = jawabanUser.filter(j => j === null).length;
+      const belumDijawab = jawabanUser.filter(j => j === null).length;
       if (!otomatis && belumDijawab > 0) {
         if (!confirm(`Masih ada ${belumDijawab} soal yang belum dijawab. Yakin ingin menyelesaikan ujian sekarang?`)) return;
       }
 
       let skor = 0;
+      daftarSoalSalahTerakhir = [];
+
       const riwayat = soalList.map((s, idx) => {
         const jwb = jawabanUser[idx];
         const ok = jwb === s.b;
-        if (ok) skor++;
+        if (ok) {
+          skor++;
+        } else {
+          // Simpan soal yang salah/kosong untuk fitur Latih Ulang Soal Salah
+          daftarSoalSalahTerakhir.push(s);
+        }
+
         const uImg = (jwb !== null && Array.isArray(s.pImg) && s.pImg[jwb]) ? s.pImg[jwb] : "";
         const uSvg = (jwb !== null && Array.isArray(s.pSvg) && s.pSvg[jwb]) ? s.pSvg[jwb] : "";
         const bImg = (Array.isArray(s.pImg) && s.pImg[s.b]) ? s.pImg[s.b] : "";
@@ -2126,7 +2155,7 @@
       });
 
       const nilai = Math.round((skor / soalList.length) * 100);
-      const labelKelas = sesi.tipe === "sekolah" ? sesi.labelKelas : sesi.tipe.toUpperCase();
+      const labelKelas = (sesi.tipe === "sekolah" || sesi.tipe === "uas") ? sesi.labelKelas : sesi.tipe.toUpperCase();
       const labelUjian = sesi.tipe === "sekolah"
         ? `${sesi.namaMapel} • Bab ${sesi.nomorBab} (${sesi.namaSesi})`
         : `${sesi.namaMapel} (${sesi.namaSesi})`;
@@ -2143,13 +2172,21 @@
       });
       localStorage.setItem("rim_rekap", JSON.stringify(rekap));
 
-      const aksiUlangi = sesi.tipe === "sekolah"
-        ? `siapkanSesiSekolah(${sesi.nomorSesi}, '${sesi.namaSesi}')`
-        : `siapkanSesiKhusus('${sesi.tipe}', ${sesi.nomorSesi}, '${sesi.namaSesi}')`;
+      const aksiUlangi = sesi.tipe === "uas"
+        ? `siapkanUASSekolah(${sesi.nomorSesi})`
+        : (sesi.tipe === "sekolah"
+            ? `siapkanSesiSekolah(${sesi.nomorSesi}, '${esc(sesi.namaSesi.replace(" • Perbaikan", ""))}')`
+            : `siapkanSesiKhusus('${sesi.tipe}', ${sesi.nomorSesi}, '${esc(sesi.namaSesi.replace(" • Perbaikan", ""))}')`);
 
-      const aksiSesiLain = sesi.tipe === "sekolah"
-        ? `pilihSesiSekolah(${sesi.nomorBab}, '${esc(sesi.namaBab)}')`
-        : `pilihSesiTesKhusus('${sesi.tipe}', '${sesi.kodeMapel}', '${esc(sesi.namaMapel)}')`;
+      const aksiSesiLain = sesi.tipe === "uas"
+        ? `pilihBab('${sesi.kodeMapel}')`
+        : (sesi.tipe === "sekolah"
+            ? `pilihSesiSekolah(${sesi.nomorBab}, '${esc(sesi.namaBab)}')`
+            : `pilihSesiTesKhusus('${sesi.tipe}', '${sesi.kodeMapel}', '${esc(sesi.namaMapel)}')`);
+
+      const tombolLatihSalah = daftarSoalSalahTerakhir.length > 0
+        ? `<button class="btn-primary" style="background:linear-gradient(135deg,#ea580c,#c2410c);" onclick="mulaiLatihSoalSalah()">🎯 Latih Ulang Soal yang Salah Saja (${daftarSoalSalahTerakhir.length} Soal)</button>`
+        : `<div style="background:#dcfce7; color:#15803d; padding:10px; border-radius:10px; font-weight:700; font-size:0.88rem;">🏆 Luar Biasa! Semua Soal Dijawab Benar (100%)</div>`;
 
       app().innerHTML = `
         <div class="form-box" style="text-align:center; padding:24px 18px;">
@@ -2164,8 +2201,9 @@
             Jawaban Benar: <b>${skor}</b> dari <b>${soalList.length}</b> soal
           </p>
           <div style="display:flex; gap:8px; flex-direction:column;">
-            <button class="btn-primary" onclick="${aksiUlangi}">🔄 Ulangi ${sesi.namaSesi} (Soal Diacak Baru)</button>
-            <button class="btn-primary" style="background:#0ea5e9;" onclick="${aksiSesiLain}">📝 Pilih Sesi Lainnya</button>
+            ${tombolLatihSalah}
+            <button class="btn-primary" onclick="${aksiUlangi}">🔄 Ulangi ${esc(sesi.namaSesi.replace(" • Perbaikan", ""))} (Soal Diacak Baru)</button>
+            <button class="btn-primary" style="background:#0ea5e9;" onclick="${aksiSesiLain}">📝 ${sesi.tipe === "uas" ? "Kembali ke Daftar Bab & UAS" : "Pilih Sesi Lainnya"}</button>
             <button class="btn-back" style="margin:0; padding:12px;" onclick="bukaMenu('home')">🏠 Kembali ke Beranda</button>
           </div>
         </div>
