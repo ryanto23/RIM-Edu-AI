@@ -1516,9 +1516,8 @@
     let timerUasInterval = null;
     let sisaDetikUas = 0;
 
-    async function buatSoalUAS(kelas, kodeMapel, totalBab, semester = 1, targetSoal = 30) {
-      await muatFileSoalDariNama(`kls${kelas}_${kodeMapel}_bab1_sesi1.js`);
-
+     async function buatSoalUAS(kelas, kodeMapel, totalBab, semester = 1, targetSoal = 30) {
+      // Tentukan rentang Bab Semester 1 vs Semester 2 secara otomatis
       const batasTengah = Math.ceil(totalBab / 2);
       let babMulai = 1;
       let babAkhir = totalBab;
@@ -1532,12 +1531,21 @@
       }
 
       let kumpulanSoalPerBab = [];
+
+      // Kumpulkan soal dari rentang Bab semester terpilih (mendukung file master MAUPUN file per-bab satuan!)
       for (let b = babMulai; b <= babAkhir; b++) {
         let soalBabIni = [];
         for (let s = 1; s <= 3; s++) {
           const key = `kls${kelas}_${kodeMapel}_bab${b}_sesi${s}`;
-          if (Array.isArray(window.BANK_SOAL_MASTER[key])) {
+          if (Array.isArray(window.BANK_SOAL_MASTER[key]) && window.BANK_SOAL_MASTER[key].length > 0) {
             soalBabIni = soalBabIni.concat(window.BANK_SOAL_MASTER[key]);
+          } else {
+            // Memuat file satuan per-bab/sesi (contoh: kls1_mtk_bab1_sesi1.js)
+            const res = await muatFileSoalDariNama(`${key}.js`);
+            if (res.tersedia && Array.isArray(res.soal) && res.soal.length > 0) {
+              window.BANK_SOAL_MASTER[key] = res.soal; // Simpan ke memori agar jika dibuka lagi tidak perlu download ulang
+              soalBabIni = soalBabIni.concat(res.soal);
+            }
           }
         }
         if (soalBabIni.length > 0) {
@@ -1547,6 +1555,7 @@
 
       if (kumpulanSoalPerBab.length === 0) return [];
 
+      // Ambil soal secara bergiliran (round-robin) agar setiap bab terwakili merata
       const soalTerpilih = [];
       let putaran = 0;
       while (soalTerpilih.length < targetSoal) {
