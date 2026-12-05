@@ -86,26 +86,32 @@
     .list-menu { display: flex; flex-direction: column; gap: 10px; }
     .list-item { background: var(--surface); padding: 14px 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border: 1.5px solid var(--border); font-size: 0.94rem; font-weight: 600; color: var(--text); transition: all 0.15s ease; }
     .list-item:hover { border-color: var(--primary); background: #eef2ff; }
-    .nav-soal-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-    .num-box { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; font-size: 0.8rem; font-weight: 700; cursor: pointer; color: var(--text); }
+       .nav-soal-grid { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); justify-content: center; }
+    .num-box { width: 24px; height: 24px; padding: 0; border-radius: 6px; border: 1px solid var(--border); background: #fff; font-size: 0.7rem; font-weight: 700; cursor: pointer; color: var(--text); display: inline-flex; align-items: center; justify-content: center; }
     .num-box.answered { background: #dcfce7; border-color: #16a34a; color: #15803d; }
     .num-box.current { background: #4f46e5; border-color: #4f46e5; color: #fff; }
     .opt-selected { border-color: #4f46e5 !important; background: #eef2ff !important; }
-    .quiz-footer { display: flex; gap: 10px; margin-top: 16px; }
-    .soal-img { max-width: 100%; max-height: 240px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 12px; display: block; object-fit: contain; background: #f8fafc; }
-    .opsi-img { max-width: 180px; max-height: 120px; border-radius: 8px; border: 1px solid var(--border); margin-top: 6px; display: block; object-fit: contain; background: #fff; }
+    .quiz-footer { display: flex; gap: 8px; margin-top: 10px; }
+    .soal-img { max-width: 100%; max-height: 150px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 8px; display: block; object-fit: contain; background: #f8fafc; }
+    .opsi-img { max-width: 140px; max-height: 90px; border-radius: 8px; border: 1px solid var(--border); margin-top: 4px; display: block; object-fit: contain; background: #fff; }
     .kode-pill { display: inline-block; background: #e0e7ff; color: #3730a3; padding: 2px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 800; }
     .bottom-nav { position: fixed; bottom: 12px; left: 8px; right: 8px; max-width: 544px; margin: 0 auto; background: rgba(255,255,255,0.96); display: flex; justify-content: space-around; border: 1px solid var(--border); border-radius: 20px; padding: 6px 2px; z-index: 30; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
     .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; font-size: 0.62rem; font-weight: 600; color: var(--muted); cursor: pointer; padding: 5px 4px; border-radius: 12px; }
     .nav-item.active { color: var(--primary); background: #eef2ff; font-weight: 800; }
     .nav-item span { font-size: 1.02rem; margin-bottom: 2px; }
-     .soal-img svg {
+    .soal-img svg {
       width: 100% !important;
-      max-width: 320px !important;
+      max-width: 280px !important;
+      max-height: 135px !important;
       height: auto !important;
       display: block !important;
       margin: 0 auto !important;
     }
+    /* Tampilan Ujian Ramping 1 Layar Penuh (HP & Chromebook) */
+    .ujian-satu-layar { padding: 12px 14px !important; margin-bottom: 8px !important; }
+    .ujian-satu-layar .list-menu { gap: 6px !important; }
+    .ujian-satu-layar .list-item { padding: 9px 12px !important; font-size: 0.88rem !important; border-radius: 10px !important; }
+    .ujian-satu-layar .quiz-footer button { padding: 10px !important; font-size: 0.85rem !important; }
 
   </style>
   <!-- Konfigurasi PWA (Progressive Web App) Ujinalar -->
@@ -2182,7 +2188,7 @@
       }
 
            app().innerHTML = `
-        <div class="form-box">
+               <div class="form-box ujian-satu-layar">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
             <span style="font-size:0.84rem; font-weight:700; color:#4f46e5;">${sesi.namaSesi} • Soal ${idxSoal + 1} / ${soalList.length}</span>
             <span style="font-size:0.8rem; font-weight:700; color:#15803d; background:#dcfce7; padding:3px 10px; border-radius:20px; white-space:nowrap;">Dijawab: ${jmlDijawab}/${soalList.length}</span>
@@ -2194,7 +2200,6 @@
           </div>` : ""}
           <div class="nav-soal-grid" style="${sesi.tipe === "uas" ? "grid-template-columns: repeat(10, 1fr);" : ""}">${gridNomor}</div>
 
-          <p style="font-size:0.75rem; color:#64748b; margin-bottom:12px;">🟩 Hijau: Sudah dijawab • ⬜ Putih: Belum dijawab • 🔀 Soal Acak</p>
           ${blokVisualSoal}
           ${blokAudioPlayer}
           <p style="font-size:1rem; font-weight:600; margin-bottom:16px; line-height:1.65;">${formatTeksEdu(teksTampil)}</p>
