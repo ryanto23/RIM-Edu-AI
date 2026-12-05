@@ -3752,8 +3752,7 @@
         // Pastikan bukan halaman TKA, CPNS, TOEFL, Home, atau Nilai
         const teksHalaman = document.body.innerText || "";
         if (!teksHalaman.includes("UAS 2 (Semester 2)")) return;
-        if (teksHalaman.includes("TOEFL") || teksHalaman.includes("CPNS") || teksHalaman.includes("Tes TKA")) return;
-
+      
         // Cari elemen terdalam yang berisi teks "UAS 2 (Semester 2)"
         const kandidat = Array.from(document.querySelectorAll("div, button, a, span, p")).filter(
           el => el.children.length <= 3 && el.textContent.includes("UAS 2 (Semester 2)")
