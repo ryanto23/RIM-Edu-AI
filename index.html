@@ -3579,25 +3579,18 @@
         wadah.insertBefore(blok, wadah.firstChild);
       }
 
-      window.mulaiFullToeflReal = async function (paket) {
+           window.mulaiFullToeflReal = async function (paket) {
         const namaInput = (document.getElementById("inp-nama-toefl")?.value || "").trim() || "Peserta TOEFL Ujinalar";
         window.BANK_SOAL_MASTER = window.BANK_SOAL_MASTER || {};
 
-        if (paket === "acak") {
-          await Promise.all([
-            muatScriptToefl("./soal/toefl_real_test1.js"),
-            muatScriptToefl("./soal/toefl_real_test2.js"),
-            muatScriptToefl("./soal/toefl_real_test3.js"),
-            muatScriptToefl("./soal/toefl_real_test4.js")
-          ]);
-        } else {
-          await muatScriptToefl(`./soal/toefl_real_test${paket}.js`);
-        }
+        await muatScriptToefl("./soal/toefl_real_master.js");
 
         const ambilSeksi = (kodeSeksi, target) => {
           let pool = [];
           if (paket === "acak") {
-            for (let i = 1; i <= 4; i++) pool = pool.concat(window.BANK_SOAL_MASTER[`toefl_real_test${i}_${kodeSeksi}`] || []);
+            for (let i = 1; i <= 4; i++) {
+              pool = pool.concat(window.BANK_SOAL_MASTER[`toefl_real_test${i}_${kodeSeksi}`] || []);
+            }
           } else {
             pool = (window.BANK_SOAL_MASTER[`toefl_real_test${paket}_${kodeSeksi}`] || []).slice();
           }
@@ -3615,7 +3608,7 @@
         ].filter(sec => sec.soal.length > 0);
 
         if (daftar.length === 0) {
-          alert(`File bank soal (soal/toefl_real_test${paket === "acak" ? "1" : paket}.js) belum diunggah ke folder soal/!`);
+          alert(`Bank soal untuk Real Test ${paket === "acak" ? "Acak" : "Paket " + paket} di dalam file soal/toefl_real_master.js belum terisi!`);
           return;
         }
 
@@ -3633,6 +3626,7 @@
         window._mulaiTimerToefl();
         window._renderLayarFullToefl();
       };
+
 
       window._mulaiTimerToefl = function () {
         clearInterval(window._timerFullToefl);
