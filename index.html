@@ -3745,21 +3745,32 @@
       window._stUjianMapel = null;
       window._tmrUjianMapel = null;
 
-      function sisipkanDiBawahUAS2() {
+     
+            function sisipkanDiBawahUAS2() {
         if (document.getElementById("box-ujian-akhir-mapel")) return;
 
-        // Hanya untuk jenjang SD, SMP, SMA/SMK
-        const navAktif = document.querySelector(".nav-item.active")?.getAttribute("data-menu") || "";
-        if (!["sd", "smp", "sma"].includes(navAktif)) return;
+        // Pastikan bukan halaman TKA, CPNS, TOEFL, Home, atau Nilai
+        const teksHalaman = document.body.innerText || "";
+        if (!teksHalaman.includes("UAS 2 (Semester 2)")) return;
+        if (teksHalaman.includes("TOEFL") || teksHalaman.includes("CPNS") || teksHalaman.includes("Tes TKA")) return;
 
-        // Cari tombol atau kotak yang berisi "Simulasi UAS 2"
-        const tombolUas2 = Array.from(document.querySelectorAll("button, .list-item")).find(el =>
-          el.textContent.includes("Simulasi UAS 2")
+        // Cari elemen terdalam yang berisi teks "UAS 2 (Semester 2)"
+        const kandidat = Array.from(document.querySelectorAll("div, button, a, span, p")).filter(
+          el => el.children.length <= 3 && el.textContent.includes("UAS 2 (Semester 2)")
         );
-        if (!tombolUas2) return;
+        const targetUas2 = kandidat[kandidat.length - 1];
+        if (!targetUas2) return;
 
-        const boxInduk = tombolUas2.closest(".form-box") || tombolUas2.parentNode;
-        const judulEl = document.querySelector(".form-box h2, .form-box h3");
+        // Deteksi jenjang (sd / smp / sma) dari judul halaman atau tombol aktif
+        const teksAtas = teksHalaman.toLowerCase();
+        let jenjang = document.querySelector(".nav-item.active")?.getAttribute("data-menu") || "";
+        if (!["sd", "smp", "sma"].includes(jenjang)) {
+          if (teksAtas.includes("smp") || teksAtas.includes("kelas 7") || teksAtas.includes("kelas 8") || teksAtas.includes("kelas 9")) jenjang = "smp";
+          else if (teksAtas.includes("sma") || teksAtas.includes("smk") || teksAtas.includes("kelas 10") || teksAtas.includes("kelas 11") || teksAtas.includes("kelas 12")) jenjang = "sma";
+          else jenjang = "sd";
+        }
+
+        const judulEl = document.querySelector(".form-box h2, .form-box h3, h2, h3");
         const teksJudul = judulEl ? judulEl.textContent : "";
         const namaMapel = teksJudul.replace(/Pilih\s*(Bab|Topik|Materi)\s*/i, "").trim() || "Mata Pelajaran";
 
@@ -3773,10 +3784,14 @@
           </div>
           <div style="font-size:0.94rem;font-weight:800;color:#1e1b4b;margin-bottom:8px;">🏆 Ujian Akhir ${esc(namaMapel)} (100 Soal Acak)</div>
           <input type="text" id="inp-nama-ujian-mapel" placeholder="Ketik Nama Lengkap untuk Sertifikat..." style="width:100%;padding:8px 11px;border-radius:9px;border:1px solid #cbd5e1;margin-bottom:8px;font-size:0.84rem;box-sizing:border-box;">
-          <button type="button" id="btn-mulai-100-mapel" class="btn-primary" style="width:100%;background:linear-gradient(135deg,#d97706,#f59e0b);border:none;padding:10px;font-size:0.84rem;" onclick="mulaiUjianAkhirMapel(${JSON.stringify(navAktif)}, ${JSON.stringify(namaMapel).replace(/"/g, '&quot;')})">
+          <button type="button" id="btn-mulai-100-mapel" class="btn-primary" style="width:100%;background:linear-gradient(135deg,#d97706,#f59e0b);border:none;padding:10px;font-size:0.84rem;" onclick="mulaiUjianAkhirMapel(${JSON.stringify(jenjang)}, ${JSON.stringify(namaMapel).replace(/"/g, '&quot;')})">
             🚀 Mulai Ujian Akhir 100 Soal
           </button>
         `;
+
+        targetUas2.insertAdjacentElement("afterend", blok);
+      }
+
 
         // Masukkan tepat di bawah tombol Simulasi UAS 2 (atau wadah tombol UAS)
         const wadahTombolUas = tombolUas2.parentNode;
