@@ -2716,21 +2716,27 @@
       ctx.font = "bold 30px sans-serif";
       ctx.fillText(String(judulUjian), 600, 486);
 
-      const predikat = nilaiSkor >= 95 ? "DENGAN PUJIAN (CUM LAUDE)" : (nilaiSkor >= 88 ? "SANGAT MEMUASKAN" : "MEMUASKAN");
+           const isToefl = nilaiSkor > 100 || String(judulUjian).toUpperCase().includes("TOEFL");
+      const predikat = isToefl
+        ? (nilaiSkor >= 627 ? "LEVEL C1 (ADVANCED / MAHIR)" : (nilaiSkor >= 543 ? "LEVEL B2 (UPPER INTERMEDIATE)" : (nilaiSkor >= 460 ? "LEVEL B1 (INTERMEDIATE)" : "LEVEL A2 (ELEMENTARY)")))
+        : (nilaiSkor >= 95 ? "DENGAN PUJIAN (CUM LAUDE)" : (nilaiSkor >= 88 ? "SANGAT MEMUASKAN" : "MEMUASKAN"));
+
+      const teksNilaiUtama = isToefl ? `SKOR TOEFL ITP: ${nilaiSkor} (310–677)` : `NILAI AKHIR: ${nilaiSkor} / 100`;
 
       ctx.fillStyle = "#1e1b4b";
-      ctx.fillRect(330, 516, 540, 88);
+      ctx.fillRect(290, 516, 620, 88);
       ctx.strokeStyle = "#f59e0b";
       ctx.lineWidth = 3;
-      ctx.strokeRect(330, 516, 540, 88);
+      ctx.strokeRect(290, 516, 620, 88);
 
       ctx.fillStyle = "#fde047";
-      ctx.font = "bold 28px sans-serif";
-      ctx.fillText(`NILAI AKHIR: ${nilaiSkor} / 100`, 600, 555);
+      ctx.font = "bold 27px sans-serif";
+      ctx.fillText(teksNilaiUtama, 600, 555);
 
       ctx.fillStyle = "#e0e7ff";
       ctx.font = "bold 19px sans-serif";
       ctx.fillText(`PREDIKAT: ${predikat}`, 600, 588);
+
 
       // 8. Medali Emas & Tanggal + Pengesahan Bawah
       ctx.fillStyle = "#f59e0b";
