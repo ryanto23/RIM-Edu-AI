@@ -3015,14 +3015,37 @@ ${!r.ok ? `<span>Jawaban Benar: <b style="color:#16a34a;">${formatTeksEdu(r.b)}<
         });
       }
 
+      const KUNCI_HITUNG_PWA = "ujinalar_pwa_tampil_count";
+      const KUNCI_TERPASANG_PWA = "ujinalar_pwa_sudah_pasang";
+      const MAKS_TAMPIL = 2;
       let deferredPromptPWA = null;
+      let sudahTampilSesiIni = false;
 
       function sudahTerinstallPWA() {
-        return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+        return (
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.navigator.standalone === true ||
+          localStorage.getItem(KUNCI_TERPASANG_PWA) === "1"
+        );
+      }
+
+      function bolehTampilkanBannerPWA() {
+        if (sudahTerinstallPWA() || sudahTampilSesiIni) return false;
+        const jumlahTampil = parseInt(localStorage.getItem(KUNCI_HITUNG_PWA) || "0", 10);
+        return jumlahTampil < MAKS_TAMPIL;
+      }
+
+      function catatKemunculanPWA() {
+        if (sudahTampilSesiIni) return;
+        sudahTampilSesiIni = true;
+        const jumlahTampil = parseInt(localStorage.getItem(KUNCI_HITUNG_PWA) || "0", 10);
+        localStorage.setItem(KUNCI_HITUNG_PWA, String(jumlahTampil + 1));
       }
 
       function munculkanBannerPWA() {
-        if (sudahTerinstallPWA()) return;
+        if (!bolehTampilkanBannerPWA()) return;
+        catatKemunculanPWA();
+
         let box = document.getElementById("ujinalar-pwa-popup");
         if (!box) {
           box = document.createElement("div");
@@ -3048,7 +3071,10 @@ ${!r.ok ? `<span>Jawaban Benar: <b style="color:#16a34a;">${formatTeksEdu(r.b)}<
             if (deferredPromptPWA) {
               deferredPromptPWA.prompt();
               const { outcome } = await deferredPromptPWA.userChoice;
-              if (outcome === "accepted") box.style.display = "none";
+              if (outcome === "accepted") {
+                localStorage.setItem(KUNCI_TERPASANG_PWA, "1");
+                box.style.display = "none";
+              }
               deferredPromptPWA = null;
             } else {
               const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3069,13 +3095,15 @@ ${!r.ok ? `<span>Jawaban Benar: <b style="color:#16a34a;">${formatTeksEdu(r.b)}<
       });
 
       window.addEventListener("load", () => {
-        if (!sudahTerinstallPWA()) {
-          setTimeout(munculkanBannerPWA, 2000);
-          setInterval(munculkanBannerPWA, 45000);
+        if (sudahTerinstallPWA()) {
+          localStorage.setItem(KUNCI_TERPASANG_PWA, "1");
+          return;
         }
+        setTimeout(munculkanBannerPWA, 2500);
       });
 
       window.addEventListener("appinstalled", () => {
+        localStorage.setItem(KUNCI_TERPASANG_PWA, "1");
         const box = document.getElementById("ujinalar-pwa-popup");
         if (box) box.style.display = "none";
       });
@@ -3083,6 +3111,3 @@ ${!r.ok ? `<span>Jawaban Benar: <b style="color:#16a34a;">${formatTeksEdu(r.b)}<
   </script>
 </body>
 </html>
-
-
-
