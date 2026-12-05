@@ -3537,22 +3537,28 @@
         });
       }
 
-           // Deteksi otomatis setiap kali layar menu TOEFL terbuka
-      const pantauMenuToefl = new MutationObserver(() => {
-        const wadah = document.getElementById("app");
-        if (wadah && wadah.innerHTML.includes("TOEFL Preparation Test") && !document.getElementById("box-full-toefl-real")) {
+               const pantauMenuToefl = new MutationObserver(() => tampilkanKartuRealToefl());
+      if (document.body) {
+        pantauMenuToefl.observe(document.body, { childList: true, subtree: true });
+        tampilkanKartuRealToefl();
+      } else {
+        window.addEventListener("DOMContentLoaded", () => {
+          pantauMenuToefl.observe(document.body, { childList: true, subtree: true });
           tampilkanKartuRealToefl();
-        }
-      });
-      window.addEventListener("DOMContentLoaded", () => {
-        const wadah = document.getElementById("app");
-        if (wadah) pantauMenuToefl.observe(wadah, { childList: true, subtree: true });
-      });
+        });
+      }
 
 
       function tampilkanKartuRealToefl() {
-        const wadah = document.getElementById("app");
-        if (!wadah || document.getElementById("box-full-toefl-real")) return;
+        if (document.getElementById("box-full-toefl-real")) return;
+        const semuaBox = document.querySelectorAll(".form-box");
+        let targetBox = null;
+        semuaBox.forEach((box) => {
+          if (box.textContent.includes("TOEFL Preparation Test")) targetBox = box;
+        });
+        if (!targetBox || !targetBox.parentNode) return;
+
+        window._wadahUtamaToefl = targetBox.parentNode;
 
         const blok = document.createElement("div");
         blok.id = "box-full-toefl-real";
@@ -3576,10 +3582,10 @@
           </div>
           <button type="button" class="btn-pdf" style="width:100%; margin-top:8px; padding:10px; font-size:0.82rem; background:#1e1b4b;" onclick="mulaiFullToeflReal('acak')">🔀 Simulasi Acak Lintas Paket (140 Soal)</button>
         `;
-        wadah.insertBefore(blok, wadah.firstChild);
+        targetBox.parentNode.insertBefore(blok, targetBox);
       }
 
-           window.mulaiFullToeflReal = async function (paket) {
+      window.mulaiFullToeflReal = async function (paket) {
         const namaInput = (document.getElementById("inp-nama-toefl")?.value || "").trim() || "Peserta TOEFL Ujinalar";
         window.BANK_SOAL_MASTER = window.BANK_SOAL_MASTER || {};
 
@@ -3627,7 +3633,6 @@
         window._renderLayarFullToefl();
       };
 
-
       window._mulaiTimerToefl = function () {
         clearInterval(window._timerFullToefl);
         window._timerFullToefl = setInterval(() => {
@@ -3643,9 +3648,21 @@
           if (st.sisaDetik <= 0) window.lanjutSeksiToeflBerikutnya(true);
         }, 1000);
       };
+
+      const pantauMenuToefl = new MutationObserver(() => tampilkanKartuRealToefl());
+      if (document.body) {
+        pantauMenuToefl.observe(document.body, { childList: true, subtree: true });
+        tampilkanKartuRealToefl();
+      } else {
+        window.addEventListener("DOMContentLoaded", () => {
+          pantauMenuToefl.observe(document.body, { childList: true, subtree: true });
+          tampilkanKartuRealToefl();
+        });
+      }
     })();
   </script>
   <script>
+
     // ============================================================================
     // BAGIAN 2A: KONTROL AUDIO, NAVIGASI & RENDER LAYAR FULL TOEFL ITP
     // ============================================================================
@@ -3707,7 +3724,7 @@
     };
 
     window._renderLayarFullToefl = function () {
-      const wadah = document.getElementById("app");
+     const wadah = window._wadahUtamaToefl || document.getElementById("app") || document.querySelector(".form-box")?.parentNode;
       const st = window._stateFullToefl;
       if (!wadah || !st) return;
 
@@ -3782,7 +3799,7 @@
     // BAGIAN 2B: PERHITUNGAN SKOR TOEFL (310-677) & PEMBAHASAN LENGKAP
     // ============================================================================
     window._tampilkanHasilFullToefl = function () {
-      const wadah = document.getElementById("app");
+     const wadah = window._wadahUtamaToefl || document.getElementById("app") || document.querySelector(".form-box")?.parentNode;
       const st = window._stateFullToefl;
       if (!wadah || !st) return;
 
