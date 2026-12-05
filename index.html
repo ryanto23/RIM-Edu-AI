@@ -2605,135 +2605,158 @@
 
       renderSoal();
     }
-    // ============================================================================
-    // GENERATOR SERTIFIKAT KELULUSAN DIGITAL OTOMATIS (PNG SIAP CETAK / SHARE)
+      // ============================================================================
+    // GENERATOR SERTIFIKAT KELULUSAN DIGITAL OTOMATIS (DENGAN LOGO UJINALAR)
     // ============================================================================
     function unduhSertifikatKelulusan(namaPeserta, judulUjian, nilaiSkor, tanggalLulus) {
-      const canvas = document.createElement("canvas");
-      canvas.width = 1200;
-      canvas.height = 850;
-      const ctx = canvas.getContext("2d");
+      const gambarLogo = new Image();
+      gambarLogo.src = "./icon-512.png";
 
-      // 1. Latar belakang krem-putih elegan ala piagam resmi
-      const bgGrad = ctx.createLinearGradient(0, 0, 1200, 850);
-      bgGrad.addColorStop(0, "#fffbeb");
-      bgGrad.addColorStop(0.5, "#ffffff");
-      bgGrad.addColorStop(1, "#fef3c7");
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, 1200, 850);
+      const prosesGambarPiagam = (logoSiap) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1200;
+        canvas.height = 850;
+        const ctx = canvas.getContext("2d");
 
-      // 2. Ornamen sudut biru-emas mewah
-      ctx.fillStyle = "#1e1b4b";
-      ctx.beginPath();
-      ctx.moveTo(0, 0); ctx.lineTo(240, 0); ctx.lineTo(0, 240); ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(1200, 850); ctx.lineTo(960, 850); ctx.lineTo(1200, 610); ctx.closePath();
-      ctx.fill();
+        // 1. Latar belakang krem-putih elegan
+        const bgGrad = ctx.createLinearGradient(0, 0, 1200, 850);
+        bgGrad.addColorStop(0, "#fffbeb");
+        bgGrad.addColorStop(0.5, "#ffffff");
+        bgGrad.addColorStop(1, "#fef3c7");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 1200, 850);
 
-      // 3. Bingkai ganda emas & biru tua
-      ctx.strokeStyle = "#d97706";
-      ctx.lineWidth = 10;
-      ctx.strokeRect(36, 36, 1128, 778);
+        // 2. Ornamen sudut biru-emas mewah
+        ctx.fillStyle = "#1e1b4b";
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(230, 0); ctx.lineTo(0, 230); ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(1200, 850); ctx.lineTo(970, 850); ctx.lineTo(1200, 620); ctx.closePath();
+        ctx.fill();
 
-      ctx.strokeStyle = "#1e1b4b";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(54, 54, 1092, 742);
+        // 3. Bingkai ganda emas & biru tua
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 10;
+        ctx.strokeRect(36, 36, 1128, 778);
 
-      // 4. Header Lembaga / Aplikasi Ujinalar
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#4f46e5";
-      ctx.font = "bold 24px sans-serif";
-      ctx.fillText("PLATFORM EVALUASI & SIMULASI BELAJAR DIGITAL", 600, 125);
+        ctx.strokeStyle = "#1e1b4b";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(54, 54, 1092, 742);
 
-      ctx.fillStyle = "#1e1b4b";
-      ctx.font = "900 54px Georgia, serif";
-      ctx.fillText("SERTIFIKAT KELULUSAN", 600, 190);
+        // 4. Logo Bulat Berbingkai Emas di Tengah Atas (icon-512.png)
+        if (logoSiap) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(600, 118, 46, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+          ctx.drawImage(gambarLogo, 554, 72, 92, 92);
+          ctx.restore();
 
-      // Garis pemisah emas
-      ctx.strokeStyle = "#f59e0b";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(320, 215);
-      ctx.lineTo(880, 215);
-      ctx.stroke();
+          ctx.strokeStyle = "#d97706";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(600, 118, 46, 0, Math.PI * 2);
+          ctx.stroke();
+        }
 
-      // 5. Kalimat penganugerahan & Nama Siswa
-      ctx.fillStyle = "#475569";
-      ctx.font = "24px sans-serif";
-      ctx.fillText("Diberikan dengan bangga kepada:", 600, 275);
+        // 5. Header Lembaga & Judul Sertifikat
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#4f46e5";
+        ctx.font = "bold 20px sans-serif";
+        ctx.fillText("PLATFORM EVALUASI & SIMULASI BELAJAR DIGITAL", 600, 192);
 
-      const namaTampil = (namaPeserta && namaPeserta.trim() !== "") ? namaPeserta.trim().toUpperCase() : "PESERTA TERBAIK UJINALAR";
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 48px Georgia, serif";
-      ctx.fillText(namaTampil, 600, 345);
+        ctx.fillStyle = "#1e1b4b";
+        ctx.font = "900 48px Georgia, serif";
+        ctx.fillText("SERTIFIKAT KELULUSAN", 600, 245);
 
-      // Garis bawah nama
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(260, 365);
-      ctx.lineTo(940, 365);
-      ctx.stroke();
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(330, 265);
+        ctx.lineTo(870, 265);
+        ctx.stroke();
 
-      // 6. Keterangan Ujian & Predikat Kelulusan
-      ctx.fillStyle = "#334155";
-      ctx.font = "24px sans-serif";
-      ctx.fillText("Telah berhasil menyelesaikan dan dinyatakan LULUS pada:", 600, 420);
+        // 6. Kalimat Penganugerahan & Nama Siswa
+        ctx.fillStyle = "#475569";
+        ctx.font = "22px sans-serif";
+        ctx.fillText("Diberikan dengan bangga kepada:", 600, 312);
 
-      ctx.fillStyle = "#312e81";
-      ctx.font = "bold 32px sans-serif";
-      ctx.fillText(String(judulUjian || "Simulasi Ujian Akhir Semester (UAS)"), 600, 472);
+        const namaTampil = (namaPeserta && namaPeserta.trim() !== "") ? namaPeserta.trim().toUpperCase() : "PESERTA TERBAIK UJINALAR";
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 46px Georgia, serif";
+        ctx.fillText(namaTampil, 600, 374);
 
-      const predikat = nilaiSkor >= 95 ? "DENGAN PUJIAN (CUM LAUDE)" : (nilaiSkor >= 88 ? "SANGAT MEMUASKAN" : "MEMUASKAN");
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(260, 392);
+        ctx.lineTo(940, 392);
+        ctx.stroke();
 
-      // Kotak Badge Nilai & Predikat di Tengah
-      ctx.fillStyle = "#1e1b4b";
-      ctx.beginPath();
-      ctx.roundRect(330, 505, 540, 92, 16);
-      ctx.fill();
+        // 7. Keterangan Ujian & Kotak Badge Nilai
+        ctx.fillStyle = "#334155";
+        ctx.font = "22px sans-serif";
+        ctx.fillText("Telah berhasil menyelesaikan dan dinyatakan LULUS pada:", 600, 440);
 
-      ctx.fillStyle = "#fde047";
-      ctx.font = "bold 30px sans-serif";
-      ctx.fillText(`NILAI AKHIR: ${nilaiSkor} / 100`, 600, 546);
+        ctx.fillStyle = "#312e81";
+        ctx.font = "bold 30px sans-serif";
+        ctx.fillText(String(judulUjian || "Simulasi Ujian Akhir Semester (UAS)"), 600, 486);
 
-      ctx.fillStyle = "#e0e7ff";
-      ctx.font = "bold 20px sans-serif";
-      ctx.fillText(`PREDIKAT: ${predikat}`, 600, 580);
+        const predikat = nilaiSkor >= 95 ? "DENGAN PUJIAN (CUM LAUDE)" : (nilaiSkor >= 88 ? "SANGAT MEMUASKAN" : "MEMUASKAN");
 
-      // 7. Medali Emas & Tanggal + Pengesahan Bawah
-      ctx.fillStyle = "#f59e0b";
-      ctx.beginPath();
-      ctx.arc(230, 695, 48, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#b45309";
-      ctx.lineWidth = 4;
-      ctx.stroke();
+        ctx.fillStyle = "#1e1b4b";
+        ctx.beginPath();
+        ctx.roundRect(330, 516, 540, 88, 16);
+        ctx.fill();
 
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 18px sans-serif";
-      ctx.fillText("LULUS", 230, 692);
-      ctx.font = "bold 14px sans-serif";
-      ctx.fillText("RESMI", 230, 712);
+        ctx.fillStyle = "#fde047";
+        ctx.font = "bold 28px sans-serif";
+        ctx.fillText(`NILAI AKHIR: ${nilaiSkor} / 100`, 600, 555);
 
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#334155";
-      ctx.font = "20px sans-serif";
-      ctx.fillText(`Diterbitkan pada: ${tanggalLulus}`, 1060, 665);
+        ctx.fillStyle = "#e0e7ff";
+        ctx.font = "bold 19px sans-serif";
+        ctx.fillText(`PREDIKAT: ${predikat}`, 600, 588);
 
-      ctx.fillStyle = "#1e1b4b";
-      ctx.font = "bold 24px Georgia, serif";
-      ctx.fillText("UJINALAR EDUKASI", 1060, 725);
-      ctx.fillStyle = "#64748b";
-      ctx.font = "16px sans-serif";
-      ctx.fillText("https://github.io", 1060, 752);
+        // 8. Medali Emas & Tanggal + Pengesahan Bawah
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath();
+        ctx.arc(230, 698, 46, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#b45309";
+        ctx.lineWidth = 4;
+        ctx.stroke();
 
-      // 8. Otomatis unduh file PNG ke perangkat siswa
-      const link = document.createElement("a");
-      const namaFileAman = namaTampil.replace(/[^A-Z0-9]+/g, "_");
-      link.download = `Sertifikat_Ujinalar_${namaFileAman}_${nilaiSkor}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 18px sans-serif";
+        ctx.fillText("LULUS", 230, 695);
+        ctx.font = "bold 14px sans-serif";
+        ctx.fillText("RESMI", 230, 715);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#334155";
+        ctx.font = "20px sans-serif";
+        ctx.fillText(`Diterbitkan pada: ${tanggalLulus}`, 1060, 668);
+
+        ctx.fillStyle = "#1e1b4b";
+        ctx.font = "bold 24px Georgia, serif";
+        ctx.fillText("UJINALAR EDUKASI", 1060, 725);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "16px sans-serif";
+        ctx.fillText("https://github.io", 1060, 752);
+
+        // 9. Unduh otomatis sebagai file PNG
+        const link = document.createElement("a");
+        const namaFileAman = namaTampil.replace(/[^A-Z0-9]+/g, "_");
+        link.download = `Sertifikat_Ujinalar_${namaFileAman}_${nilaiSkor}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      };
+
+      // Tunggu logo selesai dimuat terlebih dahulu, namun tetap cetak sertifikat jika gambar gagal
+      gambarLogo.onload = () => prosesGambarPiagam(true);
+      gambarLogo.onerror = () => prosesGambarPiagam(false);
     }
 
           function selesaiKuis(otomatis) {
