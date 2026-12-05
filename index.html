@@ -2652,19 +2652,28 @@
         ctx.lineWidth = 3;
         ctx.strokeRect(54, 54, 1092, 742);
 
-        // 4. Gambar Resmi banner.jpeg di Tengah Atas (Hak Cipta Logo Ujinalar)
+               // 4. Gambar Resmi banner.jpeg Berbentuk Oval Elips Berbingkai Emas di Tengah Atas
         if (adaBanner && gambarBanner.naturalWidth > 0) {
-          const rasio = gambarBanner.naturalWidth / gambarBanner.naturalHeight;
-          const tinggiLogo = 82;
-          const lebarLogo = Math.min(280, Math.max(120, Math.round(tinggiLogo * rasio)));
-          const posX = Math.round(600 - lebarLogo / 2);
-          const posY = 76;
+          const rx = 105; // jari-jari mendatar oval
+          const ry = 44;  // jari-jari tegak oval
+          const cx = 600; // titik tengah X
+          const cy = 114; // titik tengah Y
 
-          ctx.drawImage(gambarBanner, posX, posY, lebarLogo, tinggiLogo);
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+          ctx.drawImage(gambarBanner, cx - rx, cy - ry, rx * 2, ry * 2);
+          ctx.restore();
+
           ctx.strokeStyle = "#d97706";
           ctx.lineWidth = 4;
-          ctx.strokeRect(posX, posY, lebarLogo, tinggiLogo);
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
         }
+
 
         // 5. Header Lembaga & Judul Sertifikat
         ctx.textAlign = "center";
