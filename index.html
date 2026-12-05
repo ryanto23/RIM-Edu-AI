@@ -2117,23 +2117,28 @@
       return t;
     }
 
-         function renderVisual(imgUrl, svgCode, kelasCss) {
+           function renderVisual(imgUrl, svgCode, kelasCss) {
       const kandidatSvg = String(svgCode || "").trim();
       const kandidatImg = String(imgUrl || "").trim();
 
-      if (kandidatSvg.includes("<svg")) {
-        return `<div class="${kelasCss}" style="display:block; width:100%; text-align:center; margin:0 auto 14px auto; padding:8px; background:#f8fafc; border-radius:12px; border:1px solid #cbd5e1; box-sizing:border-box;">${kandidatSvg}</div>`;
-      }
-      if (kandidatImg.includes("<svg")) {
-        return `<div class="${kelasCss}" style="display:block; width:100%; text-align:center; margin:0 auto 14px auto; padding:8px; background:#f8fafc; border-radius:12px; border:1px solid #cbd5e1; box-sizing:border-box;">${kandidatImg}</div>`;
-      }
+      const prosesSvg = (raw) => {
+        // Paksa dimensi eksplisit pada tag <svg> agar selalu tampil di Chrome/Chromebook/Android
+        const svgSiap = raw.replace(/<svg\b([^>]*)>/i, (_, attrs) => {
+          const bersih = attrs.replace(/\b(width|height)\s*=\s*(['"])[^'"]*\2/gi, "");
+          return `<svg width="300" height="125" style="display:block; margin:0 auto; max-width:100%; height:auto;" ${bersih}>`;
+        });
+        return `<div class="${kelasCss}" style="display:block; width:100%; text-align:center; margin:0 auto 12px auto; padding:8px; background:#f8fafc; border-radius:12px; border:1px solid #cbd5e1; box-sizing:border-box;">${svgSiap}</div>`;
+      };
+
+      if (kandidatSvg.includes("<svg")) return prosesSvg(kandidatSvg);
+      if (kandidatImg.includes("<svg")) return prosesSvg(kandidatImg);
+
       if (kandidatImg) {
         const srcFinal = /^(https?:|data:|\.|\/)/i.test(kandidatImg) ? kandidatImg : `./soal/${kandidatImg}`;
-        return `<img src="${esc(srcFinal)}" class="${kelasCss}" style="display:block; max-width:100%; max-height:240px; margin:0 auto 12px auto; border-radius:10px;" alt="Ilustrasi Soal" onerror="this.style.display='none'">`;
+        return `<img src="${esc(srcFinal)}" class="${kelasCss}" style="display:block; max-width:100%; max-height:220px; margin:0 auto 12px auto; border-radius:10px;" alt="Ilustrasi Soal" onerror="this.style.display='none'">`;
       }
       return "";
     }
-
 
        let audioPutarCount = {};
 
