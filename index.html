@@ -3065,7 +3065,7 @@ ${!r.ok ? `<span>Jawaban Benar: <b style="color:#16a34a;">${formatTeksEdu(r.b)}<
     </div>
   </div>
 
-   <script>
+  <script>
     (function () {
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
         window.addEventListener("load", () => {
@@ -3073,22 +3073,24 @@ ${!r.ok ? `<span>Jawaban Benar: <b style="color:#16a34a;">${formatTeksEdu(r.b)}<
         });
       }
 
-      const KUNCI_TERPASANG_PWA = "ujinalar_pwa_sudah_pasang";
-      const MAKS_TAMPIL_PER_KUNJUNGAN = 3;
+      // Bersihkan sisa kunci lama jika pernah tersimpan sebelumnya
+      try { localStorage.removeItem("ujinalar_pwa_sudah_pasang"); } catch (e) {}
+
+      const MAKS_TAMPIL_PER_KUNJUNGAN = 2;
       let jumlahTampilKunjunganIni = 0;
       let deferredPromptPWA = null;
       let timerPengingatKedua = null;
 
-      function sudahTerinstallPWA() {
+      // Cek langsung kondisi nyata: apakah dibuka layar penuh dari ikon aplikasi?
+      function sedangDibukaSebagaiAplikasi() {
         return (
           window.matchMedia("(display-mode: standalone)").matches ||
-          window.navigator.standalone === true ||
-          localStorage.getItem(KUNCI_TERPASANG_PWA) === "1"
+          window.navigator.standalone === true
         );
       }
 
       function munculkanBannerPWA() {
-        if (sudahTerinstallPWA()) return;
+        if (sedangDibukaSebagaiAplikasi()) return;
         if (jumlahTampilKunjunganIni >= MAKS_TAMPIL_PER_KUNJUNGAN) return;
 
         let box = document.getElementById("ujinalar-pwa-popup");
@@ -3114,7 +3116,7 @@ ${!r.ok ? `<span>Jawaban Benar: <b style="color:#16a34a;">${formatTeksEdu(r.b)}<
 
           document.getElementById("btn-tutup-pwa").onclick = () => {
             box.style.display = "none";
-            if (jumlahTampilKunjunganIni < MAKS_TAMPIL_PER_KUNJUNGAN && !sudahTerinstallPWA()) {
+            if (jumlahTampilKunjunganIni < MAKS_TAMPIL_PER_KUNJUNGAN && !sedangDibukaSebagaiAplikasi()) {
               clearTimeout(timerPengingatKedua);
               timerPengingatKedua = setTimeout(munculkanBannerPWA, 35000);
             }
@@ -3125,7 +3127,6 @@ ${!r.ok ? `<span>Jawaban Benar: <b style="color:#16a34a;">${formatTeksEdu(r.b)}<
               deferredPromptPWA.prompt();
               const { outcome } = await deferredPromptPWA.userChoice;
               if (outcome === "accepted") {
-                localStorage.setItem(KUNCI_TERPASANG_PWA, "1");
                 clearTimeout(timerPengingatKedua);
                 box.style.display = "none";
               }
@@ -3151,15 +3152,12 @@ ${!r.ok ? `<span>Jawaban Benar: <b style="color:#16a34a;">${formatTeksEdu(r.b)}<
       });
 
       window.addEventListener("load", () => {
-        if (sudahTerinstallPWA()) {
-          localStorage.setItem(KUNCI_TERPASANG_PWA, "1");
-          return;
+        if (!sedangDibukaSebagaiAplikasi()) {
+          setTimeout(munculkanBannerPWA, 2500);
         }
-        setTimeout(munculkanBannerPWA, 2500);
       });
 
       window.addEventListener("appinstalled", () => {
-        localStorage.setItem(KUNCI_TERPASANG_PWA, "1");
         clearTimeout(timerPengingatKedua);
         const box = document.getElementById("ujinalar-pwa-popup");
         if (box) box.style.display = "none";
