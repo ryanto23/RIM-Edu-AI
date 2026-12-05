@@ -3014,37 +3014,42 @@ ${!r.ok ? `<span>Jawaban Benar: <b style="color:#16a34a;">${formatTeksEdu(r.b)}<
 
     return soalTerproses;
   }
-
-  /**
-   * 4. FUNGSI UTAMA MEMULAI SESI KUIS (DENGAN FALLBACK AMAN)
-   * Contoh pemanggilan: mulaiSesiKuis(7, "mtk", 1, 1) -> memuat kls7_mtk_bab1_sesi1
-   */
   async function mulaiSesiKuis(kelas, kodeMapel, nomorBab, nomorSesi) {
     const keySoal = `kls${kelas}_${kodeMapel}_bab${nomorBab}_sesi${nomorSesi}`;
 
+    // Bantu muat script tambahan secara aman tanpa error jika file belum ada
+    const muatScriptOpsional = (src) => new Promise((resolve) => {
+      if (document.querySelector(`script[src="${src}"]`)) return resolve();
+      const s = document.createElement("script");
+      s.src = src + "?v=" + Date.now();
+      s.onload = () => resolve(true);
+      s.onerror = () => resolve(false);
+      document.body.appendChild(s);
+    });
+
     try {
-      // Langkah A: Muat file JS mapel terkait secara dinamis
-      await muatFileSoal(kelas, kodeMapel);
+      // 1. Muat file master utama (misal soal/kls1_mtk_master.js) jika ada
+      await muatScriptOpsional(`./soal/kls${kelas}_${kodeMapel}_master.js`);
+      // 2. Muat juga file khusus per sesi (misal soal/kls1_mtk_bab1_sesi1.js) jika Anda mengunggahnya terpisah
+      await muatScriptOpsional(`./soal/${keySoal}.js`);
 
-      // Langkah B: Ambil data soal berdasarkan key
-      const dataMentah = window.BANK_SOAL_MASTER[keySoal];
+      const dataMentah = window.BANK_SOAL_MASTER && window.BANK_SOAL_MASTER[keySoal];
 
-      // Langkah C: Cek jika file sudah ada tapi Bab/Sesi tersebut belum diisi
       if (!dataMentah || dataMentah.length === 0) {
         alert(`Bank soal untuk sesi ini (${keySoal}) sedang dalam tahap penyusunan. Silakan pilih bab atau sesi lainnya!`);
         return null;
       }
 
-      // Langkah D: Acak soal dan opsi jawaban siap tampil di layar
-      const soalSiapKuis = siapkanSoalAcak(dataMentah, true, true);
-      return soalSiapKuis;
+      // Acak maksimal 20 soal beserta pilihan A-D dengan tetap membawa gambar SVG
+      return siapkanSoalAcak(dataMentah, 20);
 
     } catch (err) {
-      // Langkah E: Fallback jika file .js untuk mapel tersebut belum diunggah ke folder soal/
-      console.warn(err.message);
+      console.warn(err);
       alert(`Materi soal untuk mata pelajaran ini (Kelas ${kelas}) segera hadir! Silakan pilih mata pelajaran lain yang sudah tersedia.`);
       return null;
     }
+  }
+
   }
 </script>
    <!-- BANNER PEMBERITAHUAN INSTALL APLIKASI UJINALAR -->
