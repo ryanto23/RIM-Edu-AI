@@ -3067,11 +3067,27 @@ ${!r.ok ? `<span>Jawaban Benar: <b style="color:#16a34a;">${formatTeksEdu(r.b)}<
 
   <script>
     (function () {
-      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+           if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js").catch(() => {});
+          navigator.serviceWorker.register("./sw.js").then((reg) => {
+            // Cek pembaruan setiap kali aplikasi dibuka atau kembali aktif di layar
+            reg.update().catch(() => {});
+            document.addEventListener("visibilitychange", () => {
+              if (document.visibilityState === "visible") reg.update().catch(() => {});
+            });
+          }).catch(() => {});
+        });
+
+        // Otomatis muat ulang halaman ke versi terbaru saat Service Worker baru aktif
+        let sedangReloadUpdate = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (!sedangReloadUpdate) {
+            sedangReloadUpdate = true;
+            window.location.reload();
+          }
         });
       }
+
 
       // Bersihkan sisa kunci lama jika pernah tersimpan sebelumnya
       try { localStorage.removeItem("ujinalar_pwa_sudah_pasang"); } catch (e) {}
