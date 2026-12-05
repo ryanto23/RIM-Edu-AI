@@ -3263,5 +3263,64 @@ ${!r.ok ? `<span>Jawaban Benar: <b style="color:#16a34a;">${formatTeksEdu(r.b)}<
       });
     })();
   </script>
+  <script>
+    // ============================================================================
+    // KONTROL MODE GELAP (DARK MODE) & PENGATUR UKURAN HURUF (A- / A+)
+    // ============================================================================
+    (function () {
+      const KUNCI_TEMA = "ujinalar_dark_mode";
+      const KUNCI_FONT = "ujinalar_font_skala";
+      const DAFTAR_SKALA = ["font-kecil", "", "font-besar", "font-ekstra"];
+
+      function terapkanPreferensi() {
+        const isDark = localStorage.getItem(KUNCI_TEMA) === "1";
+        document.body.classList.toggle("dark-mode", isDark);
+
+        const btnTema = document.getElementById("btn-toggle-tema");
+        if (btnTema) btnTema.textContent = isDark ? "☀️" : "🌙";
+
+        const idxSkala = parseInt(localStorage.getItem(KUNCI_FONT) || "1", 10);
+        DAFTAR_SKALA.forEach(cls => { if (cls) document.body.classList.remove(cls); });
+        const kelasAktif = DAFTAR_SKALA[idxSkala] || "";
+        if (kelasAktif) document.body.classList.add(kelasAktif);
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        if (!document.getElementById("akses-toolbar-ujinalar")) {
+          const bar = document.createElement("div");
+          bar.id = "akses-toolbar-ujinalar";
+          bar.className = "akses-toolbar";
+          bar.innerHTML = `
+            <button type="button" id="btn-font-kecil" class="akses-btn" title="Perkecil Huruf Soal">A-</button>
+            <button type="button" id="btn-font-besar" class="akses-btn" title="Perbesar Huruf Soal">A+</button>
+            <button type="button" id="btn-toggle-tema" class="akses-btn" title="Ganti Mode Gelap / Terang">🌙</button>
+          `;
+          document.body.appendChild(bar);
+
+          document.getElementById("btn-toggle-tema").onclick = () => {
+            const sekarangDark = document.body.classList.contains("dark-mode");
+            localStorage.setItem(KUNCI_TEMA, sekarangDark ? "0" : "1");
+            terapkanPreferensi();
+          };
+
+          document.getElementById("btn-font-kecil").onclick = () => {
+            let idx = parseInt(localStorage.getItem(KUNCI_FONT) || "1", 10);
+            idx = Math.max(0, idx - 1);
+            localStorage.setItem(KUNCI_FONT, String(idx));
+            terapkanPreferensi();
+          };
+
+          document.getElementById("btn-font-besar").onclick = () => {
+            let idx = parseInt(localStorage.getItem(KUNCI_FONT) || "1", 10);
+            idx = Math.min(DAFTAR_SKALA.length - 1, idx + 1);
+            localStorage.setItem(KUNCI_FONT, String(idx));
+            terapkanPreferensi();
+          };
+        }
+        terapkanPreferensi();
+      });
+    })();
+  </script>
+</body>
 </body>
 </html>
