@@ -2862,13 +2862,14 @@
           </div>
         </div>
 
-                   ${skor >= 80 ? `
-        <button type="button" class="btn-primary" style="background:linear-gradient(135deg,#d97706,#f59e0b); color:#fff; border:none; margin-bottom:12px; box-shadow:0 6px 16px rgba(217,119,6,0.35);" onclick="unduhSertifikatKelulusan(${JSON.stringify(nama)}, ${JSON.stringify(sesi.namaSesi)}, ${skor}, ${JSON.stringify(new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }))})">
+               ${Number(nilai) >= 80 ? `
+        <button type="button" class="btn-primary" style="background:linear-gradient(135deg,#d97706,#f59e0b); color:#fff; border:none; margin-bottom:12px; box-shadow:0 6px 16px rgba(217,119,6,0.35);" onclick="unduhSertifikatKelulusan(${JSON.stringify(nama)}, ${JSON.stringify(sesi.namaSesi)}, ${Number(nilai)}, ${JSON.stringify(new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }))})">
           🎓 Unduh Sertifikat Kelulusan (PNG)
         </button>` : `
         <div style="background:#fffbeb; border:1px dashed #f59e0b; color:#92400e; padding:10px 12px; border-radius:12px; font-size:0.82rem; font-weight:600; text-align:center; margin-bottom:12px;">
-          🔒 Raih nilai minimal <b>80</b> (kurang <b>${80 - skor} poin</b> lagi) untuk membuka <b>Sertifikat Kelulusan Digital</b>!
+          🔒 Raih nilai minimal <b>80</b> (kurang <b>${Math.max(1, 80 - Number(nilai))} poin</b> lagi) untuk membuka <b>Sertifikat Kelulusan Digital</b>!
         </div>`}
+
 
         <div class="form-box">
           <h3 style="font-size:1.05rem; margin-bottom:8px;">📋 Kunci Jawaban & Pembahasan</h3>
