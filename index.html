@@ -3504,356 +3504,173 @@
       });
     })();
   </script>
-  <script>
-    // ============================================================================
-    // MESIN SIMULASI FULL TOEFL ITP REAL TEST (BAGIAN 1: MENU, TIMER & SKOR)
-    // ============================================================================
-    (function () {
-      const KONFIG_SEKSI_TOEFL = [
-        { kode: "listening", nama: "Section 1: Listening Comprehension", jumlah: 50, detik: 35 * 60 },
-        { kode: "structure", nama: "Section 2: Structure & Written Expression", jumlah: 40, detik: 25 * 60 },
-        { kode: "reading",   nama: "Section 3: Reading Comprehension", jumlah: 50, detik: 55 * 60 }
-      ];
+   <script>
+    // === BAGIAN 1: KARTU MENU FULL TOEFL REAL TEST ===
+    window._TOEFL_CFG = [
+      { kode: "listening", nama: "Section 1: Listening", jumlah: 50, detik: 35 * 60 },
+      { kode: "structure", nama: "Section 2: Structure", jumlah: 40, detik: 25 * 60 },
+      { kode: "reading",   nama: "Section 3: Reading", jumlah: 50, detik: 55 * 60 }
+    ];
+    window._stToefl = null;
+    window._tmrToefl = null;
+    window._wadahToefl = null;
 
-      window._stateFullToefl = null;
-      window._timerFullToefl = null;
+    setInterval(() => {
+      if (document.getElementById("box-full-toefl-real")) return;
+      const target = Array.from(document.querySelectorAll(".form-box")).find(b => b.textContent.includes("TOEFL Preparation Test"));
+      if (!target || !target.parentNode) return;
+      window._wadahToefl = target.parentNode;
 
-      window._konversiSkorToefl = function (benar, total, tipeSeksi) {
-        if (!total || total <= 0) return 31;
-        const rasio = Math.max(0, Math.min(1, benar / total));
-        const maks = tipeSeksi === "reading" ? 67 : 68;
-        return Math.round(31 + rasio * (maks - 31));
-      };
-
-      function muatScriptToefl(src) {
-        return new Promise((resolve) => {
-          if (document.querySelector(`script[data-toefl="${src}"]`)) return resolve(true);
-          const s = document.createElement("script");
-          s.src = src + "?v=" + Date.now();
-          s.setAttribute("data-toefl", src);
-          s.onload = () => resolve(true);
-          s.onerror = () => resolve(false);
-          document.body.appendChild(s);
-        });
-      }
-
-               const pantauMenuToefl = new MutationObserver(() => tampilkanKartuRealToefl());
-      if (document.body) {
-        pantauMenuToefl.observe(document.body, { childList: true, subtree: true });
-        tampilkanKartuRealToefl();
-      } else {
-        window.addEventListener("DOMContentLoaded", () => {
-          pantauMenuToefl.observe(document.body, { childList: true, subtree: true });
-          tampilkanKartuRealToefl();
-        });
-      }
-
-
-      function tampilkanKartuRealToefl() {
-        if (document.getElementById("box-full-toefl-real")) return;
-        const semuaBox = document.querySelectorAll(".form-box");
-        let targetBox = null;
-        semuaBox.forEach((box) => {
-          if (box.textContent.includes("TOEFL Preparation Test")) targetBox = box;
-        });
-        if (!targetBox || !targetBox.parentNode) return;
-
-        window._wadahUtamaToefl = targetBox.parentNode;
-
-        const blok = document.createElement("div");
-        blok.id = "box-full-toefl-real";
-        blok.className = "form-box";
-        blok.style.cssText = "border:2px solid #4f46e5; background:linear-gradient(135deg,#eef2ff,#ffffff); margin-bottom:14px;";
-        blok.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span style="background:#4f46e5; color:#fff; font-size:0.7rem; font-weight:800; padding:3px 9px; border-radius:99px;">SIMULASI RESMI ETS ITP</span>
-            <span style="font-size:0.74rem; font-weight:700; color:#4338ca;">Skor 310 – 677</span>
-          </div>
-          <h3 style="font-size:1.05rem; color:#1e1b4b; margin-bottom:4px;">🎯 Full TOEFL ITP Real Test (140 Soal • 115 Menit)</h3>
-          <p style="font-size:0.8rem; color:#475569; line-height:1.45; margin-bottom:10px;">
-            3 Section berurutan dengan batas waktu resmi: Listening (50 soal/35 mnt), Structure (40 soal/25 mnt), dan Reading (50 soal/55 mnt).
-          </p>
-          <input type="text" id="inp-nama-toefl" placeholder="Ketik Nama Lengkap untuk Sertifikat TOEFL..." style="width:100%; padding:9px 12px; border-radius:10px; border:1px solid #cbd5e1; margin-bottom:10px; font-size:0.86rem; box-sizing:border-box;">
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <button type="button" class="btn-primary" style="margin:0; padding:10px; font-size:0.82rem;" onclick="mulaiFullToeflReal(1)">📝 Real Test Paket 1</button>
-            <button type="button" class="btn-primary" style="margin:0; padding:10px; font-size:0.82rem;" onclick="mulaiFullToeflReal(2)">📝 Real Test Paket 2</button>
-            <button type="button" class="btn-primary" style="margin:0; padding:10px; font-size:0.82rem;" onclick="mulaiFullToeflReal(3)">📝 Real Test Paket 3</button>
-            <button type="button" class="btn-primary" style="margin:0; padding:10px; font-size:0.82rem;" onclick="mulaiFullToeflReal(4)">📝 Real Test Paket 4</button>
-          </div>
-          <button type="button" class="btn-pdf" style="width:100%; margin-top:8px; padding:10px; font-size:0.82rem; background:#1e1b4b;" onclick="mulaiFullToeflReal('acak')">🔀 Simulasi Acak Lintas Paket (140 Soal)</button>
-        `;
-        targetBox.parentNode.insertBefore(blok, targetBox);
-      }
-
-      window.mulaiFullToeflReal = async function (paket) {
-        const namaInput = (document.getElementById("inp-nama-toefl")?.value || "").trim() || "Peserta TOEFL Ujinalar";
-        window.BANK_SOAL_MASTER = window.BANK_SOAL_MASTER || {};
-
-        await muatScriptToefl("./soal/toefl_real_master.js");
-
-        const ambilSeksi = (kodeSeksi, target) => {
-          let pool = [];
-          if (paket === "acak") {
-            for (let i = 1; i <= 4; i++) {
-              pool = pool.concat(window.BANK_SOAL_MASTER[`toefl_real_test${i}_${kodeSeksi}`] || []);
-            }
-          } else {
-            pool = (window.BANK_SOAL_MASTER[`toefl_real_test${paket}_${kodeSeksi}`] || []).slice();
-          }
-          for (let i = pool.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [pool[i], pool[j]] = [pool[j], pool[i]];
-          }
-          return pool.slice(0, target);
-        };
-
-        const daftar = [
-          { ...KONFIG_SEKSI_TOEFL[0], soal: ambilSeksi("listening", 50) },
-          { ...KONFIG_SEKSI_TOEFL[1], soal: ambilSeksi("structure", 40) },
-          { ...KONFIG_SEKSI_TOEFL[2], soal: ambilSeksi("reading", 50) }
-        ].filter(sec => sec.soal.length > 0);
-
-        if (daftar.length === 0) {
-          alert(`Bank soal untuk Real Test ${paket === "acak" ? "Acak" : "Paket " + paket} di dalam file soal/toefl_real_master.js belum terisi!`);
-          return;
-        }
-
-        window._stateFullToefl = {
-          nama: namaInput,
-          labelPaket: paket === "acak" ? "Full TOEFL ITP Real Test (Acak)" : `Full TOEFL ITP Real Test • Paket ${paket}`,
-          seksiList: daftar,
-          idxSeksi: 0,
-          idxSoal: 0,
-          jawaban: daftar.map(sec => new Array(sec.soal.length).fill(null)),
-          putarAudio: {},
-          sisaDetik: daftar[0].detik
-        };
-
-        window._mulaiTimerToefl();
-        window._renderLayarFullToefl();
-      };
-
-      window._mulaiTimerToefl = function () {
-        clearInterval(window._timerFullToefl);
-        window._timerFullToefl = setInterval(() => {
-          const st = window._stateFullToefl;
-          if (!st) return clearInterval(window._timerFullToefl);
-          st.sisaDetik -= 1;
-          const el = document.getElementById("timer-real-toefl");
-          if (el) {
-            const m = String(Math.floor(Math.max(0, st.sisaDetik) / 60)).padStart(2, "0");
-            const d = String(Math.max(0, st.sisaDetik) % 60).padStart(2, "0");
-            el.textContent = `⏱️ ${m}:${d}`;
-          }
-          if (st.sisaDetik <= 0) window.lanjutSeksiToeflBerikutnya(true);
-        }, 1000);
-      };
-
-      const pantauMenuToefl = new MutationObserver(() => tampilkanKartuRealToefl());
-      if (document.body) {
-        pantauMenuToefl.observe(document.body, { childList: true, subtree: true });
-        tampilkanKartuRealToefl();
-      } else {
-        window.addEventListener("DOMContentLoaded", () => {
-          pantauMenuToefl.observe(document.body, { childList: true, subtree: true });
-          tampilkanKartuRealToefl();
-        });
-      }
-    })();
+      const d = document.createElement("div");
+      d.id = "box-full-toefl-real";
+      d.className = "form-box";
+      d.style.cssText = "border:2px solid #4f46e5; background:linear-gradient(135deg,#eef2ff,#ffffff); margin-bottom:14px;";
+      d.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="background:#4f46e5;color:#fff;font-size:0.7rem;font-weight:800;padding:3px 9px;border-radius:99px;">SIMULASI RESMI ETS ITP</span>
+          <span style="font-size:0.74rem;font-weight:700;color:#4338ca;">Skor 310 – 677</span>
+        </div>
+        <h3 style="font-size:1.05rem;color:#1e1b4b;margin-bottom:4px;">🎯 Full TOEFL ITP Real Test (140 Soal • 115 Menit)</h3>
+        <p style="font-size:0.8rem;color:#475569;line-height:1.4;margin-bottom:10px;">3 Section berurutan: Listening (50 soal/35 mnt), Structure (40 soal/25 mnt), Reading (50 soal/55 mnt).</p>
+        <input type="text" id="inp-nama-toefl" placeholder="Ketik Nama Lengkap untuk Sertifikat TOEFL..." style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid #cbd5e1;margin-bottom:10px;font-size:0.86rem;box-sizing:border-box;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn-primary" style="margin:0;padding:10px;font-size:0.82rem;" onclick="mulaiFullToeflReal(1)">📝 Real Test Paket 1</button>
+          <button type="button" class="btn-primary" style="margin:0;padding:10px;font-size:0.82rem;" onclick="mulaiFullToeflReal(2)">📝 Real Test Paket 2</button>
+          <button type="button" class="btn-primary" style="margin:0;padding:10px;font-size:0.82rem;" onclick="mulaiFullToeflReal(3)">📝 Real Test Paket 3</button>
+          <button type="button" class="btn-primary" style="margin:0;padding:10px;font-size:0.82rem;" onclick="mulaiFullToeflReal(4)">📝 Real Test Paket 4</button>
+        </div>
+        <button type="button" class="btn-pdf" style="width:100%;margin-top:8px;padding:10px;font-size:0.82rem;background:#1e1b4b;" onclick="mulaiFullToeflReal('acak')">🔀 Simulasi Acak Lintas Paket (140 Soal)</button>`;
+      target.parentNode.insertBefore(d, target);
+    }, 400);
   </script>
   <script>
-
-    // ============================================================================
-    // BAGIAN 2A: KONTROL AUDIO, NAVIGASI & RENDER LAYAR FULL TOEFL ITP
-    // ============================================================================
-    window.putarAudioRealToefl = function () {
-      const st = window._stateFullToefl;
-      if (!st) return;
-      const soal = st.seksiList[st.idxSeksi].soal[st.idxSoal];
-      const kunci = `${st.idxSeksi}_${st.idxSoal}`;
-      const sudah = st.putarAudio[kunci] || 0;
-      if (sudah >= 2) return alert("Batas pemutaran audio (maksimal 2x) untuk soal ini sudah habis.");
-
-      st.putarAudio[kunci] = sudah + 1;
-      window.speechSynthesis.cancel();
-
-      const skrip = String(soal.q || "").replace("[AUDIO SCRIPT]", "").trim();
-      const ucap = new SpeechSynthesisUtterance(skrip);
-      ucap.lang = "en-US";
-      ucap.rate = 0.95;
-      window.speechSynthesis.speak(ucap);
-      window._renderLayarFullToefl();
-    };
-
-    window.pilihJawabRealToefl = function (idxOpsi) {
-      if (!window._stateFullToefl) return;
-      window._stateFullToefl.jawaban[window._stateFullToefl.idxSeksi][window._stateFullToefl.idxSoal] = idxOpsi;
-      window._renderLayarFullToefl();
-    };
-
-    window.lompatSoalRealToefl = function (idx) {
-      if (!window._stateFullToefl) return;
-      window.speechSynthesis.cancel();
-      window._stateFullToefl.idxSoal = idx;
-      window._renderLayarFullToefl();
-    };
-
-    window.lanjutSeksiToeflBerikutnya = function (otomatis) {
-      const st = window._stateFullToefl;
-      if (!st) return;
-      window.speechSynthesis.cancel();
-      const isTerakhir = st.idxSeksi >= st.seksiList.length - 1;
-
-      if (!otomatis) {
-        const pesan = isTerakhir
-          ? "Selesaikan seluruh ujian TOEFL dan lihat Skor Prediksi (310–677) sekarang?"
-          : "Lanjut ke Section berikutnya? (Anda tidak bisa kembali ke Section ini setelah berpindah).";
-        if (!confirm(pesan)) return;
-      }
-
-      if (!isTerakhir) {
-        st.idxSeksi += 1;
-        st.idxSoal = 0;
-        st.sisaDetik = st.seksiList[st.idxSeksi].detik;
-        window._mulaiTimerToefl();
-        window._renderLayarFullToefl();
-      } else {
-        clearInterval(window._timerFullToefl);
-        window._tampilkanHasilFullToefl();
-      }
-    };
-
-    window._renderLayarFullToefl = function () {
-     const wadah = window._wadahUtamaToefl || document.getElementById("app") || document.querySelector(".form-box")?.parentNode;
-      const st = window._stateFullToefl;
-      if (!wadah || !st) return;
-
-      const sec = st.seksiList[st.idxSeksi];
-      const soal = sec.soal[st.idxSoal];
-      const jwbSeksi = st.jawaban[st.idxSeksi];
-      const terisi = jwbSeksi.filter(x => x !== null).length;
-      const abjad = ["A", "B", "C", "D"];
-
-      const m = String(Math.floor(Math.max(0, st.sisaDetik) / 60)).padStart(2, "0");
-      const d = String(Math.max(0, st.sisaDetik) % 60).padStart(2, "0");
-
-      const gridNomor = sec.soal.map((_, i) => {
-        const cls = i === st.idxSoal ? "num-box current" : (jwbSeksi[i] !== null ? "num-box answered" : "num-box");
-        return `<button type="button" class="${cls}" onclick="lompatSoalRealToefl(${i})">${i + 1}</button>`;
-      }).join("");
-
-      let blokPertanyaan = "";
-      if (sec.kode === "listening") {
-        const kunci = `${st.idxSeksi}_${st.idxSoal}`;
-        const sisaPutar = Math.max(0, 2 - (st.putarAudio[kunci] || 0));
-        const bagianPertanyaan = String(soal.q || "").includes("Question:")
-          ? "Question: " + String(soal.q).split("Question:")[1].trim()
-          : "Listen carefully to the audio and choose the best answer (A), (B), (C), or (D).";
-
-        blokPertanyaan = `
-          <div style="background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; padding:10px; margin-bottom:10px;">
-            <div style="font-size:0.78rem; font-weight:700; color:#3730a3; margin-bottom:6px;">🎧 Audio Listening (Transkrip disembunyikan • Maks. 2x putar)</div>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn-primary" style="flex:2; padding:8px; font-size:0.82rem;" onclick="putarAudioRealToefl()">
-                ${sisaPutar > 0 ? `🔊 Putar Audio (Sisa ${sisaPutar}x)` : "🔇 Batas Putar Habis (0x)"}
-              </button>
-              <button type="button" class="btn-back" style="flex:1; margin:0; padding:8px; font-size:0.82rem;" onclick="window.speechSynthesis.cancel()">⏹️ Stop</button>
-            </div>
-          </div>
-          <p style="font-size:0.95rem; font-weight:600; margin-bottom:12px; line-height:1.55;">${esc(bagianPertanyaan)}</p>`;
-      } else {
-        blokPertanyaan = `<p style="font-size:0.95rem; font-weight:600; margin-bottom:12px; line-height:1.6; white-space:pre-line;">${esc(soal.q || "")}</p>`;
-      }
-
-      const isTerakhir = st.idxSeksi >= st.seksiList.length - 1;
-      const tombolKiri = st.idxSoal > 0
-        ? `<button type="button" class="btn-back" style="margin:0; flex:1;" onclick="lompatSoalRealToefl(${st.idxSoal - 1})">⬅ Sebelumnya</button>`
-        : `<div style="flex:1;"></div>`;
-      const tombolKanan = st.idxSoal < sec.soal.length - 1
-        ? `<button type="button" class="btn-primary" style="flex:1;" onclick="lompatSoalRealToefl(${st.idxSoal + 1})">Selanjutnya ➔</button>`
-        : `<button type="button" class="btn-pdf" style="margin:0; flex:1;" onclick="lanjutSeksiToeflBerikutnya(false)">${isTerakhir ? "✅ Selesai & Lihat Skor TOEFL" : "⏭️ Lanjut Section Berikutnya"}</button>`;
-
-      wadah.innerHTML = `
-        <div class="form-box ujian-satu-layar">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
-            <span style="font-size:0.78rem; font-weight:800; color:#4f46e5;">${sec.nama} (${st.idxSoal + 1}/${sec.soal.length})</span>
-            <span id="timer-real-toefl" style="font-size:0.82rem; font-weight:800; color:#b45309; background:#fef3c7; padding:2px 9px; border-radius:6px;">⏱️ ${m}:${d}</span>
-          </div>
-          <div style="font-size:0.74rem; color:#15803d; font-weight:700; margin-bottom:6px;">Terjawab: ${terisi} / ${sec.soal.length} soal</div>
-          <div class="nav-soal-grid" style="max-height:84px; overflow-y:auto;">${gridNomor}</div>
-          ${blokPertanyaan}
-          <div class="list-menu">
-            ${(soal.p || []).map((pil, i) => {
-              const aktif = jwbSeksi[st.idxSoal] === i ? "opt-selected" : "";
-              const cek = jwbSeksi[st.idxSoal] === i ? "✅" : "";
-              return `<button type="button" class="list-item ${aktif}" style="width:100%; text-align:left;" onclick="pilihJawabRealToefl(${i})"><span><b style="color:#4f46e5; margin-right:6px;">(${abjad[i]})</b> ${esc(pil)}</span><span>${cek}</span></button>`;
-            }).join("")}
-          </div>
-          <div class="quiz-footer">${tombolKiri}${tombolKanan}</div>
-          <button type="button" class="btn-pdf" style="margin-top:8px; background:#334155;" onclick="lanjutSeksiToeflBerikutnya(false)">${isTerakhir ? "🏁 Akhiri Tes & Hitung Skor TOEFL" : "⏭️ Selesaikan Section Ini & Lanjut"}</button>
-        </div>`;
-    };
-  </script>
-  <script>
-    // ============================================================================
-    // BAGIAN 2B: PERHITUNGAN SKOR TOEFL (310-677) & PEMBAHASAN LENGKAP
-    // ============================================================================
-    window._tampilkanHasilFullToefl = function () {
-     const wadah = window._wadahUtamaToefl || document.getElementById("app") || document.querySelector(".form-box")?.parentNode;
-      const st = window._stateFullToefl;
-      if (!wadah || !st) return;
-
-      const hasil = {};
-      const review = [];
-
-      st.seksiList.forEach((sec, idxS) => {
-        let benar = 0;
-        sec.soal.forEach((soal, idxQ) => {
-          const jwb = st.jawaban[idxS][idxQ];
-          const ok = jwb === soal.b;
-          if (ok) benar += 1;
-          review.push({
-            seksi: sec.nama,
-            q: soal.q,
-            u: jwb !== null ? soal.p[jwb] : "(Tidak dijawab)",
-            b: soal.p[soal.b],
-            ok,
-            bahas: soal.bahas || ""
-          });
-        });
-        hasil[sec.kode] = {
-          benar,
-          total: sec.soal.length,
-          skor: window._konversiSkorToefl(benar, sec.soal.length, sec.kode)
-        };
+    // === BAGIAN 2: MULAI UJIAN, TIMER SEKSI & AUDIO ===
+    window.mulaiFullToeflReal = async function (paket) {
+      const nama = (document.getElementById("inp-nama-toefl")?.value || "").trim() || "Peserta TOEFL Ujinalar";
+      window.BANK_SOAL_MASTER = window.BANK_SOAL_MASTER || {};
+      await new Promise((res) => {
+        const s = document.createElement("script");
+        s.src = "./soal/toefl_real_master.js?v=" + Date.now();
+        s.onload = s.onerror = () => res();
+        document.body.appendChild(s);
       });
 
-      const sL = hasil.listening ? hasil.listening.skor : 31;
-      const sS = hasil.structure ? hasil.structure.skor : 31;
-      const sR = hasil.reading ? hasil.reading.skor : 31;
-      const totalSkor = Math.round(((sL + sS + sR) * 10) / 3);
-      const level = totalSkor >= 627 ? "C1 (Advanced)" : (totalSkor >= 543 ? "B2 (Upper Intermediate)" : (totalSkor >= 460 ? "B1 (Intermediate)" : "A2 (Elementary)"));
-      const tgl = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
-      const labelSertif = `${st.labelPaket} (L:${sL} • S:${sS} • R:${sR})`;
+      const ambil = (kode, jml) => {
+        let pool = [];
+        if (paket === "acak") {
+          for (let i = 1; i <= 4; i++) pool = pool.concat(window.BANK_SOAL_MASTER[`toefl_real_test${i}_${kode}`] || []);
+        } else {
+          pool = (window.BANK_SOAL_MASTER[`toefl_real_test${paket}_${kode}`] || []).slice();
+        }
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        return pool.slice(0, jml);
+      };
 
-      wadah.innerHTML = `
-        <div class="form-box" style="text-align:center; border:2px solid #4f46e5;">
-          <span style="background:#e0e7ff; color:#3730a3; font-size:0.75rem; font-weight:800; padding:4px 12px; border-radius:99px;">HASIL PREDIKSI TOEFL ITP</span>
-          <h2 style="font-size:2.4rem; color:#1e1b4b; margin:8px 0 2px 0;">${totalSkor}</h2>
-          <p style="font-size:0.84rem; color:#4f46e5; font-weight:700; margin-bottom:12px;">Skala Resmi 310 – 677 • Level: ${level}</p>
-          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px;">
-            <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:8px;"><div style="font-size:0.7rem; color:#64748b; font-weight:700;">LISTENING</div><div style="font-size:1.15rem; font-weight:800;">${sL}</div><div style="font-size:0.68rem; color:#16a34a;">${hasil.listening?.benar || 0}/${hasil.listening?.total || 0}</div></div>
-            <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:8px;"><div style="font-size:0.7rem; color:#64748b; font-weight:700;">STRUCTURE</div><div style="font-size:1.15rem; font-weight:800;">${sS}</div><div style="font-size:0.68rem; color:#16a34a;">${hasil.structure?.benar || 0}/${hasil.structure?.total || 0}</div></div>
-            <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:8px;"><div style="font-size:0.7rem; color:#64748b; font-weight:700;">READING</div><div style="font-size:1.15rem; font-weight:800;">${sR}</div><div style="font-size:0.68rem; color:#16a34a;">${hasil.reading?.benar || 0}/${hasil.reading?.total || 0}</div></div>
-          </div>
-          ${typeof unduhSertifikatKelulusan === "function" ? `<button type="button" class="btn-primary" style="background:linear-gradient(135deg,#d97706,#f59e0b); color:#fff; border:none; margin-bottom:8px;" data-nama="${esc(st.nama)}" data-ujian="${esc(labelSertif)}" data-skor="${totalSkor}" data-tgl="${esc(tgl)}" onclick="unduhSertifikatKelulusan(this)">🎓 Unduh Sertifikat TOEFL Prediction (PNG)</button>` : ""}
-          <button type="button" class="btn-back" style="width:100%; margin:0;" onclick="bukaMenu('toefl')">⬅ Kembali ke Menu TOEFL</button>
+      const daftar = window._TOEFL_CFG.map(k => ({ ...k, soal: ambil(k.kode, k.jumlah) })).filter(s => s.soal.length > 0);
+      if (!daftar.length) return alert(`Bank soal Real Test ${paket === "acak" ? "Acak" : "Paket " + paket} di file soal/toefl_real_master.js belum terisi!`);
+
+      window._stToefl = { nama, paket: paket === "acak" ? "Full TOEFL Real Test (Acak)" : `Full TOEFL Real Test • Paket ${paket}`, list: daftar, sIdx: 0, qIdx: 0, jwb: daftar.map(s => new Array(s.soal.length).fill(null)), audio: {}, detik: daftar[0].detik };
+      clearInterval(window._tmrToefl);
+      window._tmrToefl = setInterval(() => {
+        const st = window._stToefl;
+        if (!st) return clearInterval(window._tmrToefl);
+        st.detik--;
+        const el = document.getElementById("tmr-rtoefl");
+        if (el) el.textContent = `⏱️ ${String(Math.floor(Math.max(0, st.detik) / 60)).padStart(2, "0")}:${String(Math.max(0, st.detik) % 60).padStart(2, "0")}`;
+        if (st.detik <= 0) window.lanjutSeksiRToefl(true);
+      }, 1000);
+      window._renderRToefl();
+    };
+
+    window.putarAudioRToefl = function () {
+      const st = window._stToefl;
+      if (!st) return;
+      const k = `${st.sIdx}_${st.qIdx}`;
+      if ((st.audio[k] || 0) >= 2) return alert("Batas putar audio (2x) sudah habis.");
+      st.audio[k] = (st.audio[k] || 0) + 1;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(st.list[st.sIdx].soal[st.qIdx].q || "").replace("[AUDIO SCRIPT]", "").trim());
+      u.lang = "en-US"; u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+      window._renderRToefl();
+    };
+
+    window.pilihRToefl = (i) => { if (window._stToefl) { window._stToefl.jwb[window._stToefl.sIdx][window._stToefl.qIdx] = i; window._renderRToefl(); } };
+    window.lompatRToefl = (i) => { if (window._stToefl) { window.speechSynthesis.cancel(); window._stToefl.qIdx = i; window._renderRToefl(); } };
+  </script>
+  <script>
+    // === BAGIAN 3: LAYAR UJIAN, KONVERSI SKOR 310-677 & SERTIFIKAT ===
+    window.lanjutSeksiRToefl = function (auto) {
+      const st = window._stToefl;
+      if (!st) return;
+      window.speechSynthesis.cancel();
+      const akhir = st.sIdx >= st.list.length - 1;
+      if (!auto && !confirm(akhir ? "Akhiri tes & hitung Skor Prediksi TOEFL (310–677)?" : "Lanjut ke Section berikutnya? (Tidak bisa kembali ke Section ini).")) return;
+      if (!akhir) {
+        st.sIdx++; st.qIdx = 0; st.detik = st.list[st.sIdx].detik;
+        window._renderRToefl();
+      } else {
+        clearInterval(window._tmrToefl);
+        window._hasilRToefl();
+      }
+    };
+
+    window._renderRToefl = function () {
+      const w = window._wadahToefl || document.querySelector(".form-box")?.parentNode;
+      const st = window._stToefl;
+      if (!w || !st) return;
+      const sec = st.list[st.sIdx], soal = sec.soal[st.qIdx], jwb = st.jwb[st.sIdx], abjad = ["A", "B", "C", "D"];
+      const sisa = Math.max(0, 2 - (st.audio[`${st.sIdx}_${st.qIdx}`] || 0));
+      const teksQ = sec.kode === "listening" ? (String(soal.q || "").includes("Question:") ? "Question: " + String(soal.q).split("Question:")[1].trim() : "Listen carefully and choose the best answer.") : String(soal.q || "");
+      const akhir = st.sIdx >= st.list.length - 1;
+
+      w.innerHTML = `<div class="form-box ujian-satu-layar">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:0.78rem;font-weight:800;color:#4f46e5;">${sec.nama} (${st.qIdx + 1}/${sec.soal.length})</span>
+          <span id="tmr-rtoefl" style="font-size:0.82rem;font-weight:800;color:#b45309;background:#fef3c7;padding:2px 9px;border-radius:6px;">⏱️ ${String(Math.floor(st.detik / 60)).padStart(2, "0")}:${String(st.detik % 60).padStart(2, "0")}</span>
         </div>
-        <div class="form-box">
-          <h3 style="font-size:1rem; margin-bottom:8px;">📋 Kunci Jawaban & Transkrip Lengkap</h3>
-          ${review.map((r, i) => `<div style="border-bottom:1px solid #e2e8f0; padding:10px 0; font-size:0.86rem; line-height:1.5;"><span style="font-size:0.7rem; color:#4f46e5; font-weight:700;">${esc(r.seksi)}</span><br><b>${i + 1}. ${esc(r.q)}</b><br><span style="color:${r.ok ? "#16a34a" : "#dc2626"}; font-weight:600;">Jawabanmu: ${esc(r.u)} (${r.ok ? "Benar" : "Salah"})</span><br>${!r.ok ? `<span>Jawaban Benar: <b style="color:#16a34a;">${esc(r.b)}</b><br></span>` : ""}<small style="color:#64748b;">💡 ${esc(r.bahas)}</small></div>`).join("")}
-        </div>`;
+        <div class="nav-soal-grid" style="max-height:80px;overflow-y:auto;">${sec.soal.map((_, i) => `<button type="button" class="${i === st.qIdx ? "num-box current" : (jwb[i] !== null ? "num-box answered" : "num-box")}" onclick="lompatRToefl(${i})">${i + 1}</button>`).join("")}</div>
+        ${sec.kode === "listening" ? `<div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:8px;margin-bottom:10px;display:flex;gap:8px;"><button type="button" class="btn-primary" style="flex:2;padding:8px;font-size:0.82rem;" onclick="putarAudioRToefl()">${sisa > 0 ? `🔊 Putar Audio (Sisa ${sisa}x)` : "🔇 Habis (0x)"}</button><button type="button" class="btn-back" style="flex:1;margin:0;padding:8px;font-size:0.82rem;" onclick="window.speechSynthesis.cancel()">⏹️ Stop</button></div>` : ""}
+        <p style="font-size:0.94rem;font-weight:600;margin-bottom:10px;line-height:1.55;white-space:pre-line;">${esc(teksQ)}</p>
+        <div class="list-menu">${(soal.p || []).map((p, i) => `<button type="button" class="list-item ${jwb[st.qIdx] === i ? "opt-selected" : ""}" style="width:100%;text-align:left;" onclick="pilihRToefl(${i})"><span><b style="color:#4f46e5;">(${abjad[i]})</b> ${esc(p)}</span><span>${jwb[st.qIdx] === i ? "✅" : ""}</span></button>`).join("")}</div>
+        <div class="quiz-footer">
+          ${st.qIdx > 0 ? `<button type="button" class="btn-back" style="margin:0;flex:1;" onclick="lompatRToefl(${st.qIdx - 1})">⬅ Sebelumnya</button>` : `<div style="flex:1;"></div>`}
+          ${st.qIdx < sec.soal.length - 1 ? `<button type="button" class="btn-primary" style="flex:1;" onclick="lompatRToefl(${st.qIdx + 1})">Selanjutnya ➔</button>` : `<button type="button" class="btn-pdf" style="margin:0;flex:1;" onclick="lanjutSeksiRToefl(false)">${akhir ? "✅ Lihat Skor TOEFL" : "⏭️ Lanjut Section"}</button>`}
+        </div>
+        <button type="button" class="btn-pdf" style="margin-top:8px;background:#334155;" onclick="lanjutSeksiRToefl(false)">${akhir ? "🏁 Akhiri Tes & Hitung Skor" : "⏭️ Selesaikan Section Ini"}</button>
+      </div>`;
+    };
+
+    window._hasilRToefl = function () {
+      const w = window._wadahToefl || document.querySelector(".form-box")?.parentNode;
+      const st = window._stToefl;
+      if (!w || !st) return;
+      const skorSec = { listening: 31, structure: 31, reading: 31 }, rev = [];
+      st.list.forEach((sec, si) => {
+        let bnr = 0;
+        sec.soal.forEach((q, qi) => {
+          const j = st.jwb[si][qi], ok = j === q.b;
+          if (ok) bnr++;
+          rev.push({ sec: sec.nama, q: q.q, u: j !== null ? q.p[j] : "(Kosong)", b: q.p[q.b], ok, bahas: q.bahas || "" });
+        });
+        const maks = sec.kode === "reading" ? 67 : 68;
+        skorSec[sec.kode] = Math.round(31 + (bnr / Math.max(1, sec.soal.length)) * (maks - 31));
+      });
+      const total = Math.round(((skorSec.listening + skorSec.structure + skorSec.reading) * 10) / 3);
+      const tgl = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+      w.innerHTML = `<div class="form-box" style="text-align:center;border:2px solid #4f46e5;">
+        <span style="background:#e0e7ff;color:#3730a3;font-size:0.75rem;font-weight:800;padding:4px 12px;border-radius:99px;">SKOR PREDIKSI TOEFL ITP</span>
+        <h2 style="font-size:2.4rem;color:#1e1b4b;margin:8px 0;">${total}</h2>
+        <p style="font-size:0.84rem;color:#4f46e5;font-weight:700;margin-bottom:12px;">Listening: ${skorSec.listening} • Structure: ${skorSec.structure} • Reading: ${skorSec.reading}</p>
+        ${typeof unduhSertifikatKelulusan === "function" ? `<button type="button" class="btn-primary" style="background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff;border:none;margin-bottom:8px;" data-nama="${esc(st.nama)}" data-ujian="${esc(st.paket)}" data-skor="${total}" data-tgl="${esc(tgl)}" onclick="unduhSertifikatKelulusan(this)">🎓 Unduh Sertifikat TOEFL (PNG)</button>` : ""}
+        <button type="button" class="btn-back" style="width:100%;margin:0;" onclick="bukaMenu('toefl')">⬅ Kembali ke Menu TOEFL</button>
+      </div>
+      <div class="form-box"><h3 style="font-size:1rem;margin-bottom:8px;">📋 Kunci Jawaban & Transkrip</h3>${rev.map((r, i) => `<div style="border-bottom:1px solid #e2e8f0;padding:8px 0;font-size:0.85rem;"><b>${i + 1}. ${esc(r.q)}</b><br><span style="color:${r.ok ? "#16a34a" : "#dc2626"};font-weight:600;">Jawabanmu: ${esc(r.u)}</span>${!r.ok ? ` • Benar: <b style="color:#16a34a;">${esc(r.b)}</b>` : ""}<br><small style="color:#64748b;">💡 ${esc(r.bahas)}</small></div>`).join("")}</div>`;
     };
   </script>
+
 </body>
 </html>
