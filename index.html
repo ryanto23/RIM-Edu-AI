@@ -3537,14 +3537,18 @@
         });
       }
 
-      const bukaMenuAsli = window.bukaMenu;
-      if (typeof bukaMenuAsli === "function") {
-        window.bukaMenu = function (menu) {
-          clearInterval(window._timerFullToefl);
-          bukaMenuAsli.apply(this, arguments);
-          if (menu === "toefl") setTimeout(tampilkanKartuRealToefl, 30);
-        };
-      }
+           // Deteksi otomatis setiap kali layar menu TOEFL terbuka
+      const pantauMenuToefl = new MutationObserver(() => {
+        const wadah = document.getElementById("app");
+        if (wadah && wadah.innerHTML.includes("TOEFL Preparation Test") && !document.getElementById("box-full-toefl-real")) {
+          tampilkanKartuRealToefl();
+        }
+      });
+      window.addEventListener("DOMContentLoaded", () => {
+        const wadah = document.getElementById("app");
+        if (wadah) pantauMenuToefl.observe(wadah, { childList: true, subtree: true });
+      });
+
 
       function tampilkanKartuRealToefl() {
         const wadah = document.getElementById("app");
