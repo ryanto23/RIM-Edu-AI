@@ -2839,19 +2839,24 @@
           </div>
         </div>
 
+             ${skor >= 80 ? `
+        <button type="button" class="btn-primary" style="background:linear-gradient(135deg,#d97706,#f59e0b); color:#fff; border:none; margin-bottom:12px; box-shadow:0 6px 16px rgba(217,119,6,0.35);" onclick="unduhSertifikatKelulusan(${JSON.stringify(nama)}, ${JSON.stringify(sesi.namaSesi)}, ${skor}, ${JSON.stringify(new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }))})">
+          🎓 Unduh Sertifikat Kelulusan (PNG)
+        </button>` : ""}
+
         <div class="form-box">
           <h3 style="font-size:1.05rem; margin-bottom:8px;">📋 Kunci Jawaban & Pembahasan</h3>
           ${riwayat.map((r, i) => `
             <div style="border-bottom:1px solid #e2e8f0; padding:10px 0; font-size:0.88rem; line-height:1.5;">
               ${r.visSoal}
-             <b>${i + 1}. ${formatTeksEdu(r.q)}</b><br>
-<span style="color:${r.ok ? "#16a34a" : "#dc2626"}; font-weight:600;">Jawabanmu: ${formatTeksEdu(r.u)} (${r.ok ? "Benar" : "Salah"})</span>${r.visU}<br>
-${!r.ok ? `<span>Jawaban Benar: <b style="color:#16a34a;">${formatTeksEdu(r.b)}</b>${r.visB}<br></span>` : ""}
-<small style="color:#64748b;">💡 ${formatTeksEdu(r.bahas)}</small>
-
+              <b>${i + 1}. ${formatTeksEdu(r.q)}</b><br>
+              <span style="color:${r.ok ? "#16a34a" : "#dc2626"}; font-weight:600;">Jawabanmu: ${formatTeksEdu(r.u)} (${r.ok ? "Benar" : "Salah"})</span>${r.visU}<br>
+              ${!r.ok ? `<span>Jawaban Benar: <b style="color:#16a34a;">${formatTeksEdu(r.b)}</b>${r.visB}<br></span>` : ""}
+              <small style="color:#64748b;">💡 ${formatTeksEdu(r.bahas)}</small>
             </div>`).join("")}
         </div>`;
     }
+
 
           function updateDropdownAdmin() {
       const kat = document.getElementById("adm-kategori").value;
