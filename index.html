@@ -2647,16 +2647,28 @@
       ctx.lineWidth = 3;
       ctx.strokeRect(54, 54, 1092, 742);
 
-      // 4. Logo Bulat Berbingkai Emas di Tengah Atas (mengambil gambar yang sudah ada di halaman)
-      const imgSumber = document.querySelector('img[src*="icon-512"], img[src*="banner"]');
-      if (imgSumber && imgSumber.complete && imgSumber.naturalWidth > 0) {
+          // 4. Logo Resmi Ujinalar dari banner.jpeg di Tengah Atas
+      const imgBanner = document.querySelector('img[src*="banner"]');
+      if (imgBanner && imgBanner.complete && imgBanner.naturalWidth > 0) {
+        const rasio = imgBanner.naturalWidth / imgBanner.naturalHeight;
+        const tinggiLogo = 76;
+        const lebarLogo = Math.min(260, Math.round(tinggiLogo * rasio));
+        const posX = Math.round(600 - lebarLogo / 2);
+        const posY = 82;
+
         ctx.save();
         ctx.beginPath();
-        ctx.arc(600, 118, 46, 0, Math.PI * 2);
-        ctx.closePath();
+        ctx.roundRect(posX, posY, lebarLogo, tinggiLogo, 14);
         ctx.clip();
-        ctx.drawImage(imgSumber, 554, 72, 92, 92);
+        ctx.drawImage(imgBanner, posX, posY, lebarLogo, tinggiLogo);
         ctx.restore();
+
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(posX, posY, lebarLogo, tinggiLogo, 14);
+        ctx.stroke();
+  
       } else {
         ctx.fillStyle = "#1e1b4b";
         ctx.beginPath();
@@ -2763,7 +2775,7 @@
       ctx.fillText("UJINALAR EDUKASI", 1060, 725);
       ctx.fillStyle = "#64748b";
       ctx.font = "16px sans-serif";
-      ctx.fillText("https://github.io", 1060, 752);
+    ctx.fillText("https://ryanto23.github.io/ujinalar/", 1060, 752);
 
       // 9. Unduh otomatis langsung saat diklik
       const namaFileAman = namaTampil.replace(/[^A-Z0-9]+/g, "_");
