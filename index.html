@@ -2884,16 +2884,21 @@
           </div>
         </div>
 
-               ${(() => {
+                ${(() => {
           const skorAsli = Math.round((riwayat.filter(r => r.ok).length / Math.max(1, riwayat.length)) * 100);
           const namaAman = typeof nama !== "undefined" ? nama : (sesi.namaPeserta || "Peserta Ujinalar");
           const tglSekarang = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+          if (!sesi.isUjianAkhirMapel) {
+            return `<div style="background:#f1f5f9; border:1px solid #cbd5e1; color:#475569; padding:9px 12px; border-radius:12px; font-size:0.8rem; text-align:center; margin-bottom:12px;">
+              ℹ️ Latihan per sesi selesai. Ikuti <b>🏆 Ujian Akhir Mapel (100 Soal Acak)</b> untuk mendapatkan <b>Sertifikat Kelulusan</b>!
+            </div>`;
+          }
           return skorAsli >= 80 ? `
           <button type="button" class="btn-primary" style="background:linear-gradient(135deg,#d97706,#f59e0b); color:#fff; border:none; margin-bottom:12px; box-shadow:0 6px 16px rgba(217,119,6,0.35);" data-nama="${esc(namaAman)}" data-ujian="${esc(sesi.namaSesi)}" data-skor="${skorAsli}" data-tgl="${esc(tglSekarang)}" onclick="unduhSertifikatKelulusan(this)">
-            🎓 Unduh Sertifikat Kelulusan (PNG)
+            🎓 Unduh Sertifikat Kelulusan Mapel (PNG)
           </button>` : `
           <div style="background:#fffbeb; border:1px dashed #f59e0b; color:#92400e; padding:10px 12px; border-radius:12px; font-size:0.82rem; font-weight:600; text-align:center; margin-bottom:12px;">
-            🔒 Raih nilai minimal <b>80</b> (kurang <b>${Math.max(1, 80 - skorAsli)} poin</b> lagi) untuk membuka <b>Sertifikat Kelulusan Digital</b>!
+            🔒 Raih nilai minimal <b>80</b> (kurang <b>${Math.max(1, 80 - skorAsli)} poin</b> lagi) pada <b>Ujian Akhir Mapel (100 Soal)</b> untuk membuka <b>Sertifikat Kelulusan</b>!
           </div>`;
         })()}
 
